@@ -36,11 +36,16 @@ npm run dist:mac   # Ergebnis in release/
 
 ## Bedienung
 
-- **Schiff wählen:** links in der Flotte oder auf der Karte anklicken.
-- **Handeln:** Liegt das gewählte Schiff im Hafen, kaufst und verkaufst du dort mit +1/+5/max und −1/−5/alle.
+- **Ziel:** Vom kleinen Kaufmann zum Sprecher des Hansetags – über Kaufleutekompanie, Zirkelgesellschaft, Rat und Bürgermeisteramt.
+- **Reiter rechts:** *Hafen* (Flotte, Markt, Kontor, Werft), *Haus & Rat* (Familie, Stand, Wahlen),
+  *Kontobuch* (Vermögen, Bilanz, Kredite), *Hinterzimmer* (Gericht, Stimmenkauf, Rivalen). Tasten **1–4** wechseln.
+- **Handeln:** Liegt das gewählte Schiff im Hafen, kaufst und verkaufst du mit +1/+5/max und −1/−5/alle.
+  Hast du dort ein Kontor, kannst du zwischen Schiff und Speicher umschalten und umladen.
 - **Segeln:** Ein Schiff im Hafen wählen, dann eine andere Stadt auf der Karte anklicken und „auslaufen“.
 - **Woche beenden:** Schaltfläche oben rechts oder **Leertaste**.
 - **Karte:** Mausrad oder Trackpad zum Zoomen, Ziehen zum Verschieben, ⤢ zeigt wieder die ganze Karte.
+  Kleine Schiffe in fremden Farben gehören den Rivalen.
+- **Ton:** Die Glocke oben schaltet die Klänge ein und aus.
 
 ## Entwicklung
 

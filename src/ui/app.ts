@@ -21,6 +21,7 @@ import { houseHtml } from "./house";
 import { ledgerHtml, weeklyCosts } from "./ledger";
 import { baseMapSvg, compassSvg, dynamicLayerSvg, MapView } from "./map";
 import { HELP_HTML, testamentHtml, victoryHtml } from "./story";
+import { isMuted, play, toggleMute } from "./sound";
 import { escapeHtml, mark } from "./util";
 
 export interface Persistence {
@@ -159,6 +160,7 @@ export class App {
       <div class="stat rep"><span class="label">Ansehen</span><span class="value">${Math.round(s.player.reputation)}</span></div>
       <div class="stat wages" title="Heuer, Sold, Löhne und Zinsen"><span class="label">Kosten / Woche</span><span class="value">${mark(costs)}</span></div>
       <div class="spacer"></div>
+      <button class="ghost icon" data-action="sound" title="${isMuted() ? "Ton einschalten" : "Ton ausschalten"}" aria-label="${isMuted() ? "Ton einschalten" : "Ton ausschalten"}">${isMuted() ? "🔇" : "🔔"}</button>
       <button class="ghost" data-action="help" title="Wie man Handel treibt">Hilfe</button>
       <button class="ghost" data-action="newgame-ask">Neues Spiel</button>
       <button class="primary end-week" data-action="end-week" title="Leertaste" ${s.gameOver ? "disabled" : ""}>Woche beenden</button>`;
@@ -261,13 +263,15 @@ export class App {
     this.toastTimer = window.setTimeout(() => (el.className = "toast"), 3600);
   }
 
-  private commit(r?: Result): void {
+  private commit(r?: Result, cue?: "coin" | "bell"): void {
     const s = this.state;
+    if (r) play(!r.ok ? "error" : cue ?? "page");
     if (s) {
       if (s.gameOver && this.ui.modal !== "gameover") this.ui.modal = "gameover";
       else if (s.victory && !s.flags.includes("sieg-gefeiert")) {
         s.flags.push("sieg-gefeiert");
         this.ui.modal = "victory";
+        play("fanfare");
       }
       if (this.ui.selectedShipId !== undefined && !shipById(s, this.ui.selectedShipId)) this.ui.selectedShipId = s.ships[0]?.id;
       this.persistence.save(s);
@@ -311,7 +315,7 @@ export class App {
     if (!s) return;
     this.ui.seenDay = s.day;
     const r = endWeek(s);
-    this.commit(r.ok ? { ok: true, message: `Eine Woche ist vergangen – ${r.message}.` } : r);
+    this.commit(r.ok ? { ok: true, message: `Eine Woche ist vergangen – ${r.message}.` } : r, "bell");
   }
 
   private onClick(e: MouseEvent): void {
@@ -323,6 +327,10 @@ export class App {
     e.stopPropagation();
 
     switch (a) {
+      case "sound":
+        toggleMute();
+        if (!isMuted()) play("bell");
+        return this.render();
       case "help":
         this.ui.modal = "help";
         return this.render();
@@ -378,7 +386,7 @@ export class App {
       case "sell": {
         const trader: Trader = d.trader === "kontor" ? { kind: "kontor", city: d.city as CityId } : { kind: "ship", id: n("ship") };
         const good = d.good as GoodId;
-        return this.commit(a === "buy" ? buy(s, trader, good, n("qty")) : sell(s, trader, good, n("qty")));
+        return this.commit(a === "buy" ? buy(s, trader, good, n("qty")) : sell(s, trader, good, n("qty")), "coin");
       }
       case "transfer":
         return this.commit(transfer(s, n("ship"), d.good as GoodId, n("qty"), d.dir === "in"));

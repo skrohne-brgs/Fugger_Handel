@@ -60,6 +60,7 @@ button.primary {
 }
 button.primary:hover:not(:disabled) { background: linear-gradient(#c14435, #8a231b); border-color: #3e0d09; }
 button.ghost { background: transparent; color: var(--gold-soft); border-color: rgba(201, 162, 79, 0.45); }
+button.ghost.icon { padding: 3px 8px; font-size: 1rem; }
 button.ghost:hover:not(:disabled) { background: rgba(201, 162, 79, 0.15); border-color: var(--gold); }
 button.link { background: none; border: none; color: var(--red); text-decoration: underline; padding: 0; font-style: italic; }
 .icon-btn { background: none; border: none; padding: 0 4px; color: var(--ink-faint); font-size: 0.9rem; }
@@ -149,7 +150,7 @@ input {
 }
 .tab:hover:not(:disabled) { background: linear-gradient(#6a5238, #4a3722); color: #fff2d0; border-color: #1b130b; }
 .tab.on, .tab.on:hover:not(:disabled) { background: var(--parchment); color: var(--red-dark); border-color: var(--line); }
-.tab .dot { display: inline-block; vertical-align: 2px; margin-left: 5px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--red); color: #fff; font-size: 0.7rem; line-height: 16px; font-family: var(--font-body); font-weight: 600; }
+.tab .dot { position: absolute; top: 4px; right: 5px; width: 9px; height: 9px; border-radius: 5px; background: var(--red); font-size: 0; box-shadow: 0 0 0 1px #1b130b; }
 .tab .dot.soft { background: var(--gold); color: var(--ink); }
 
 .chron-pane {
@@ -426,6 +427,7 @@ button.danger { background: linear-gradient(#ad3a2e, #5a140f); }
   .brand { font-size: 1.6rem; }
 }
 @media (max-width: 1300px) {
+  .tab { font-size: 0.88rem; }
   .layout { grid-template-columns: minmax(0, 1fr) 460px; }
   .house, .stat.goal { display: none; }
 }

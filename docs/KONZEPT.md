@@ -23,8 +23,8 @@ Was Fugger II ausgemacht hat, war die Atmosphäre aus Geschichte und Spielmechan
 - **Zeit:** ab dem 1. April 1370. Eine Runde entspricht einer Woche.
 - **Ort:** 16 Häfen zwischen London und Nowgorod. Dazu gehören Hansestädte, die vier großen Kontore
   (Brügge, London, Bergen, Nowgorod) und fremde Häfen (Stockholm, Skanör).
-- **Spieler:** zunächst ein Spieler. Computergegner folgen in Phase 8.
-- **Ziel (Endausbau):** vom einfachen Kaufmann zum Sprecher des Hansetags aufsteigen. Das entspricht dem Kaiser bei Fugger II.
+- **Spieler:** ein Spieler gegen drei computergesteuerte Handelshäuser.
+- **Ziel:** vom einfachen Kaufmann zum Sprecher des Hansetags aufsteigen. Das entspricht dem Kaiser bei Fugger II.
 
 ## Mechaniken: Vorbild und Umsetzung
 
@@ -34,15 +34,15 @@ Was Fugger II ausgemacht hat, war die Atmosphäre aus Geschichte und Spielmechan
 | Handel zwischen Städten | 12 Waren, Preise aus Angebot und Nachfrage, Marktsättigung | 1 ✅ |
 | Transport | Kogge und Schnigge auf Seewegen, Reisedauer, Stürme, Verschleiß | 1 ✅ |
 | – | Eis im Winter, Wissen nur vor Ort, Gerüchte | 1 ✅ |
-| Betriebe und Arbeiter | Werkstätten (Brauerei, Salzsiederei, Weberei …), Lager im Kontor | 2 |
-| Geld | Kredite, Zinsen, Pfundzoll, Steuern, Jahresbilanz | 3 |
-| Ansehen und Titel | Bürger → Ratsherr → Bürgermeister → Ältermann → Sprecher des Hansetags | 4 |
-| Politik | Ratswahlen, Ämter mit Vorteilen, Stimmenkauf | 4 |
-| Familie | Alter, Brautwerbung, Mitgift, Kinder, Tod und Erbe | 5 |
-| Illegales | Bestechung, Sabotage, Gerüchte streuen, Kaperbriefe und Seeräuber, Gericht | 6 |
-| Ereignisse | Pest, Stadtbrand, Missernte, Krieg mit Dänemark, Handelssperren | 7 |
-| Gegner | Konkurrierende Handelshäuser (Computer) | 8 |
-| – | Klang, Feinschliff, Mac-Release | 9 |
+| Betriebe und Arbeiter | Kontore mit Speicher; Brauhaus, Webstube, Vitte auf Schonen, Holzhof, Hammerwerk | 2 ✅ |
+| Geld | Kredite, Zinsen, Akzise, Hafengeld, Schoß zu Martini, Kontobuch mit Jahresbilanz | 3 ✅ |
+| Ansehen und Titel | Kaufmann → Kaufleutekompanie → Zirkelgesellschaft → Ratsherr → Bürgermeister → Sprecher des Hansetags | 4 ✅ |
+| Politik | Ratswahlen zu Petri Stuhlfeier, Hansetag zu Johanni, Stiftungen, Feste, Stimmenkauf | 4 ✅ |
+| Familie | Alter, Brautwerbung mit Geschenken, Mitgift, Kinder, Tod und Erbe über Generationen | 5 ✅ |
+| Illegales | Bestechung, Sabotage, Gerüchte, Seeräuber anheuern, Gericht; Bewaffnete gegen Kaperer | 6 ✅ |
+| Ereignisse | Pest, Stadtbrand, Missernte, Fehden und Sperren, Sturmflut; Geschichte von 1370 bis 1401 | 7 ✅ |
+| Gegner | Drei Rivalenhäuser (Stenvort, Morkerke, Grevenrade) mit Schiffen, Aufstieg und Intrigen | 8 ✅ |
+| – | Klänge, Feinschliff, Mac-App | 9 ✅ |
 
 ## Phase 1 (umgesetzt)
 
@@ -54,8 +54,28 @@ Was Fugger II ausgemacht hat, war die Atmosphäre aus Geschichte und Spielmechan
 - Winter: langsamere Fahrt, häufigere Stürme mit Ladungsverlust und Schäden, bis hin zum Untergang. Zugefrorene Häfen sind nicht erreichbar.
 - Werften in Lübeck, Hamburg, Stralsund und Danzig: Schiffe kaufen und ausbessern.
 - Wöchentliche Heuer. Gerät die Kasse zu tief ins Minus, folgt der Bankrott.
-- Vermögensstufen kündigen den gesellschaftlichen Aufstieg an (Vorbereitung auf Phase 4).
+- Vermögensstufen kündigen den gesellschaftlichen Aufstieg an.
 - Spielstand wird automatisch gespeichert.
+
+## Phasen 2–9 (umgesetzt)
+
+- **Kontore & Betriebe:** Kontore in jeder Stadt kaufbar (Speicher 60 Last, erweiterbar). Ein Kontor ist ein ständiger
+  Beobachter des Marktes und handelt selbst. Bis zu drei Betriebe je Kontor; sie brauchen Arbeiter und oft Rohstoffe im Speicher.
+  Die Vitte auf Schonen fängt nur zur Heringszeit.
+- **Finanzen:** Drei Kreditgeber mit unterschiedlichen Zinsen und Laufzeiten. Der Kreditrahmen wächst mit Vermögen und Ansehen.
+  Wer nicht zahlt, bekommt einmal Aufschub, dann wird gepfändet. Akzise je nach Hafen (Ratsherren zahlen in Lübeck keine).
+- **Ansehen & Politik:** Ansehen verblasst langsam und muss gepflegt werden: Spenden, Gelage, Stiftungen in Lübecker Kirchen.
+  Ämter werden gewählt; Gegenkandidaten sind die alten Ratsfamilien und die Rivalen. Die Wahl zum Sprecher des Hansetags beendet das Spiel als Sieg.
+- **Familie:** Drei Kandidatinnen oder Kandidaten werben um die Gunst. Kinder werden Erben. Stirbt die Spielfigur,
+  übernimmt das älteste Kind (mit Abfindung der Geschwister), sonst der Ehepartner, sonst ein entfernter Verwandter mit großem Verlust.
+  Man kann als Erbe oder als Erbin beginnen.
+- **Hinterzimmer:** Ränke gegen die Rivalen, Stimmenkauf und Bestechung der Schöffen. Alles kann auffliegen und vor Gericht enden.
+- **Ereignisse:** zufällige Seuchen, Brände, Missernten, Fehden und Sturmfluten verändern Preise und sperren Häfen.
+  Historische Ereignisse (Tod Waldemars IV., Vitalienbrüder, Belagerung Stockholms, Störtebeker) prägen die Jahrzehnte.
+- **Rivalen:** handeln mit eigenen Schiffen auf denselben Märkten, wachsen, steigen gesellschaftlich auf, kandidieren und
+  intrigieren gegen den Spieler – umso mehr, je mehr Groll sie hegen.
+- **Abstimmung:** Mit simulierten Spielern über 15–30 Jahre geprüft, dass ein sorgfältiger Händler wachsen kann und
+  die Rivalen dennoch ernsthafte Konkurrenz bleiben.
 
 ## Technik
 
