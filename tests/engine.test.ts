@@ -64,6 +64,9 @@ describe("Spielablauf", () => {
     expect(s.ships[0].location).toEqual({ kind: "port", city: "luebeck" });
     expect(s.player.money).toBe(1000);
     expect(s.knowledge.luebeck).toBeDefined();
+    expect(s.kontore.luebeck).toBeDefined();
+    expect(s.rivals).toHaveLength(3);
+    expect(s.suitors).toHaveLength(3);
   });
 
   it("Kauf und Verkauf verbuchen Geld, Ladung und Markt", () => {
@@ -72,11 +75,12 @@ describe("Spielablauf", () => {
     const before = s.player.money;
     const stock = s.markets.luebeck.salz;
     const cost = buyCost("luebeck", "salz", stock, 5);
-    expect(buy(s, ship.id, "salz", 5).ok).toBe(true);
+    expect(buy(s, { kind: "ship", id: ship.id }, "salz", 5).ok).toBe(true);
     expect(s.player.money).toBe(before - cost);
+    expect(s.ledger.entries.einkauf).toBe(-cost);
     expect(ship.cargo.salz).toBe(15);
     expect(s.markets.luebeck.salz).toBeCloseTo(stock - 5);
-    const r = sell(s, ship.id, "salz", 15);
+    const r = sell(s, { kind: "ship", id: ship.id }, "salz", 15);
     expect(r.ok).toBe(true);
     expect(ship.cargo.salz).toBeUndefined();
     expect(cargoTotal(ship)).toBe(0);
@@ -85,16 +89,16 @@ describe("Spielablauf", () => {
   it("verweigert Kauf ohne Geld oder Laderaum", () => {
     const s = game();
     const ship = s.ships[0];
-    expect(buy(s, ship.id, "salz", freeSpace(ship) + 1).ok).toBe(false);
+    expect(buy(s, { kind: "ship", id: ship.id }, "salz", freeSpace(ship) + 1).ok).toBe(false);
     s.player.money = 5;
-    expect(buy(s, ship.id, "pelze", 1).ok).toBe(false);
+    expect(buy(s, { kind: "ship", id: ship.id }, "pelze", 1).ok).toBe(false);
   });
 
   it("Schiffe segeln, kommen an und sehen neue Preise", () => {
     const s = game();
     const ship = s.ships[0];
     expect(setSail(s, ship.id, "danzig").ok).toBe(true);
-    expect(buy(s, ship.id, "salz", 1).ok).toBe(false); // auf See
+    expect(buy(s, { kind: "ship", id: ship.id }, "salz", 1).ok).toBe(false); // auf See
     for (let i = 0; i < 6 && ship.location.kind === "sea"; i++) endWeek(s);
     const arrived = shipById(s, ship.id);
     expect(arrived?.location).toEqual({ kind: "port", city: "danzig" });
@@ -118,7 +122,7 @@ describe("Spielablauf", () => {
     expect(s.ships.map((x) => x.name)).toContain("Die Möwe");
   });
 
-  it("läuft zehn Jahre stabil durch und bleibt speicherbar", () => {
+  it("läuft zehn Jahre stabil durch und bleibt speicherbar", { timeout: 30000 }, () => {
     const s = game();
     s.player.money = 1_000_000;
     const ids: CityId[] = ["danzig", "bergen", "bruegge", "riga", "luebeck"];

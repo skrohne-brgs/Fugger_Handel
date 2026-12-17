@@ -3,6 +3,7 @@ import { geoConicConformal } from "d3-geo";
 import { CITIES, CITY_BY_ID, type CityId } from "../engine/data";
 import { HOME_CITY, isFrozen, type GameState, type Ship } from "../engine/game";
 import { findRoute, pointAlong, type LonLat } from "../engine/routes";
+import { isBlocked } from "../engine/events";
 import { GRATICULE_PATH, LAND_PATH, MAP_HEIGHT, MAP_WIDTH, PROJECTION } from "./mapData";
 import { escapeHtml } from "./util";
 
@@ -157,6 +158,20 @@ export function dynamicLayerSvg(state: GameState, ui: MapUiState): string {
     parts.push(`<path d="${pathD(r.path)}" class="route ${s.id === ui.selectedShipId ? "active" : ""}" style="stroke-width:${1.6 * Number(sw)}px"/>`);
   }
 
+  // Schiffe der Rivalen – nur auf See, kleiner und in den Farben ihres Hauses
+  for (const r of state.rivals) {
+    for (const s of r.ships) {
+      if (s.location.kind !== "sea") continue;
+      const [x, y] = shipPosition(state, s).xy;
+      parts.push(`
+      <g class="ship rival sea" style="--house:${r.color}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(k * 0.72).toFixed(3)})">
+        <title>${escapeHtml(s.name)} – Haus ${escapeHtml(r.family)}</title>
+        <ellipse rx="15" ry="5" cy="8" class="wake"/>
+        ${SHIP_GLYPH}
+      </g>`);
+    }
+  }
+
   // Städte
   for (const c of CITIES) {
     const [x, y] = project([c.lon, c.lat]);
@@ -181,6 +196,9 @@ export function dynamicLayerSvg(state: GameState, ui: MapUiState): string {
         ${frozen ? `<circle r="12" class="ice"/>` : ""}
         ${c.id === ui.selectedCity ? `<circle r="13" class="sel-ring"/>` : ""}
         ${marker}
+        ${state.kontore[c.id] ? `<g class="kontor-flag" transform="translate(-9 -9)"><line x1="0" y1="0" x2="0" y2="-12"/><path d="M0,-12 L8,-9.5 L0,-7 Z"/><title>Dein Kontor</title></g>` : ""}
+        ${isBlocked(state, c.id) ? `<g class="blocked-mark"><line x1="-9" y1="-9" x2="9" y2="9"/><line x1="9" y1="-9" x2="-9" y2="9"/></g>` : ""}
+        ${state.effects.some((e) => e.kind === "pest" && e.cities.includes(c.id) && e.until > state.day) ? `<text x="0" y="-12" text-anchor="middle" class="plague-mark">✝</text>` : ""}
         <text x="${dx}" y="${dy}" text-anchor="${anchor}" class="city-label">${c.name}</text>
       </g>`);
   }

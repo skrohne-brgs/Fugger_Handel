@@ -9,13 +9,16 @@ const ELASTICITY = 0.6;
 const MIN_FACTOR = 0.3;
 const MAX_FACTOR = 3.2;
 /** Anteil, um den sich der Vorrat pro Woche dem Gleichgewicht nähert */
-export const DRIFT = 0.12;
+export const DRIFT = 0.25;
+
+/** Wie tief die Märkte sind: höher = eine Schiffsladung verschiebt den Preis weniger */
+export const MARKET_DEPTH = 2.5;
 
 export type Markets = Record<CityId, Record<GoodId, number>>;
 
 export function refStock(city: CityId, good: GoodId): number {
   const size = CITY_BY_ID[city].size;
-  return GOOD_BY_ID[good].ref * (0.6 + 0.4 * size);
+  return GOOD_BY_ID[good].ref * (0.6 + 0.4 * size) * MARKET_DEPTH;
 }
 
 /** Gleichgewichtsvorrat relativ zur Referenz (1 = neutral) */
@@ -98,11 +101,16 @@ export function initialMarkets(month: number, noise: () => number): Markets {
   return markets;
 }
 
-/** Wöchentliche Marktbewegung */
-export function driftMarkets(markets: Markets, month: number, noise: () => number): void {
+/** Wöchentliche Marktbewegung. `mult` verändert das Gleichgewicht (Ereignisse wie Missernte). */
+export function driftMarkets(
+  markets: Markets,
+  month: number,
+  noise: () => number,
+  mult: (city: CityId, good: GoodId) => number = () => 1,
+): void {
   for (const cityId of Object.keys(markets) as CityId[]) {
     for (const g of GOODS) {
-      const eq = equilibriumStock(cityId, g.id, month);
+      const eq = equilibriumStock(cityId, g.id, month) * mult(cityId, g.id);
       let s = markets[cityId][g.id];
       s += (eq - s) * DRIFT + eq * 0.05 * noise();
       markets[cityId][g.id] = Math.max(0, s);
