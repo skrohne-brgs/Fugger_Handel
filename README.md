@@ -1,0 +1,54 @@
+# Kogge & Kontor
+
+*Ein Kaufmannsleben zur Zeit der Hanse* – eine rundenbasierte Handelssimulation, inspiriert von den
+Spielmechaniken von „Die Fugger II“, angesiedelt in Nord- und Ostsee ab 1370.
+
+Konzept und Ausbauplan: [docs/KONZEPT.md](docs/KONZEPT.md)
+
+## Spielen auf dem Mac
+
+### Variante A: fertige App (empfohlen)
+
+1. Auf GitHub im Reiter **Actions** den neuesten erfolgreichen Lauf von „Mac-App bauen“ öffnen.
+2. Unten unter *Artifacts* **Kogge-und-Kontor-mac** herunterladen und entpacken. Darin liegt die `.dmg`.
+3. Die `.dmg` öffnen und „Kogge & Kontor“ in den Programme-Ordner ziehen.
+4. Die App ist nicht von Apple signiert. Beim ersten Start deshalb **Rechtsklick → Öffnen** wählen.
+   Meldet macOS, die App sei „beschädigt“, hilft im Terminal einmalig:
+
+   ```sh
+   xattr -cr "/Applications/Kogge & Kontor.app"
+   ```
+
+### Variante B: im Browser (für Entwicklung)
+
+Voraussetzung: [Node.js](https://nodejs.org) ab Version 22.
+
+```sh
+npm install
+npm run dev        # öffnet das Spiel unter http://localhost:5173
+```
+
+Die Mac-App selbst bauen (auf einem Mac):
+
+```sh
+npm run dist:mac   # Ergebnis in release/
+```
+
+## Bedienung
+
+- **Schiff wählen:** links in der Flotte oder auf der Karte anklicken.
+- **Handeln:** Liegt das gewählte Schiff im Hafen, kaufst und verkaufst du dort mit +1/+5/max und −1/−5/alle.
+- **Segeln:** Ein Schiff im Hafen wählen, dann eine andere Stadt auf der Karte anklicken und „auslaufen“.
+- **Woche beenden:** Schaltfläche oben rechts oder **Leertaste**.
+- **Karte:** Mausrad oder Trackpad zum Zoomen, Ziehen zum Verschieben, ⤢ zeigt wieder die ganze Karte.
+
+## Entwicklung
+
+```sh
+npm test           # Spiellogik-Tests
+npm run build      # Typprüfung + Produktionsbau nach dist/
+npm run map        # Küstenlinien neu erzeugen (src/ui/mapData.ts)
+```
+
+Küstenlinien: [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei).
+Schriften: EB Garamond, IM Fell English, UnifrakturMaguntia (SIL Open Font License).

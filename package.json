@@ -1,0 +1,58 @@
+{
+  "name": "kogge-und-kontor",
+  "productName": "Kogge & Kontor",
+  "version": "0.1.0",
+  "description": "Eine Handels- und Lebenssimulation zur Zeit der Hanse.",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "author": "Kogge & Kontor",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "map": "node scripts/build-map.mjs",
+    "app": "npm run build && electron .",
+    "dist:mac": "npm run build && electron-builder --mac --publish never"
+  },
+  "build": {
+    "appId": "de.koggeundkontor.spiel",
+    "productName": "Kogge & Kontor",
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "mac": {
+      "category": "public.app-category.simulation-games",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "identity": null
+    }
+  },
+  "devDependencies": {
+    "@fontsource/eb-garamond": "^5.3.1",
+    "@fontsource/im-fell-english": "^5.3.1",
+    "@fontsource/unifrakturmaguntia": "^5.3.1",
+    "@types/d3-geo": "^3.1.1",
+    "@types/node": "^26.6.12",
+    "d3-geo": "^3.1.2",
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
+    "topojson-client": "^3.1.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2"
+  }
+}
