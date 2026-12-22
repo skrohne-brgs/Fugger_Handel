@@ -3,7 +3,7 @@
 *Ein Kaufmannsleben zur Zeit der Hanse* – eine rundenbasierte Handelssimulation, inspiriert von den
 Spielmechaniken von „Die Fugger II“, angesiedelt in Nord- und Ostsee ab 1370.
 
-Konzept und Ausbauplan: [docs/KONZEPT.md](docs/KONZEPT.md)
+Konzept und Ausbauplan: [docs/KONZEPT.md](docs/KONZEPT.md) · Kampagne (verrät die Auflösung!): [docs/KAMPAGNE.md](docs/KAMPAGNE.md)
 
 ## Spielen auf dem Mac
 
@@ -36,9 +36,13 @@ npm run dist:mac   # Ergebnis in release/
 
 ## Bedienung
 
-- **Ziel:** Vom kleinen Kaufmann zum Sprecher des Hansetags – über Kaufleutekompanie, Zirkelgesellschaft, Rat und Bürgermeisteramt.
+- **Hauptmenü:** Kampagne und freies Spiel haben getrennte Spielstände. Gesichert wird laufend von selbst.
+- **Kampagne:** Kapitel 1 „Das Erbe“ ist spielbar. Der Reiter *Aufträge* zeigt Ziele, Frist, Gläubiger und alte Briefe.
+  Wer scheitert, wiederholt nur das Kapitel.
+- **Ziel im freien Spiel:** Vom kleinen Kaufmann zum Sprecher des Hansetags – über Kaufleutekompanie, Zirkelgesellschaft, Rat und Bürgermeisteramt.
 - **Reiter rechts:** *Hafen* (Flotte, Markt, Kontor, Werft), *Haus & Rat* (Familie, Stand, Wahlen),
-  *Kontobuch* (Vermögen, Bilanz, Kredite), *Hinterzimmer* (Gericht, Stimmenkauf, Rivalen). Tasten **1–4** wechseln.
+  *Kontobuch* (Vermögen, Bilanz, Kredite), *Hinterzimmer* (Gericht, Stimmenkauf, Rivalen). Tasten **1–4** wechseln
+  (in der Kampagne **1–5**, mit *Aufträge* an erster Stelle).
 - **Handeln:** Liegt das gewählte Schiff im Hafen, kaufst und verkaufst du mit +1/+5/max und −1/−5/alle.
   Hast du dort ein Kontor, kannst du zwischen Schiff und Speicher umschalten und umladen.
 - **Segeln:** Ein Schiff im Hafen wählen, dann eine andere Stadt auf der Karte anklicken und „auslaufen“.

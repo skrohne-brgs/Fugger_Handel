@@ -9,7 +9,8 @@ export function shipValue(ship: Ship): number {
 }
 
 export function totalDebt(state: GameState): number {
-  return state.loans.reduce((s, l) => s + l.principal, 0);
+  const inherited = state.campaign?.debts.reduce((s, d) => s + d.amount, 0) ?? 0;
+  return inherited + state.loans.reduce((s, l) => s + l.principal, 0);
 }
 
 /** Sachwerte: Schiffe, Ladung, Kontore, Betriebe, Lagerbestand */

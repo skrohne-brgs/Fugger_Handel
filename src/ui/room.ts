@@ -33,6 +33,15 @@ export function houseRoom(s: GameState): Room {
   return { picture: infant ? "wiege" : "haus", title: `Haus ${p.familyName} in der Mengstraße`, line: weekly(s, lines), ambience: "feuer", music: infant ? "wiegenlied" : "haus" };
 }
 
+export function questRoom(s: GameState): Room {
+  const lines = s.campaign?.facts.includes("seite-weg")
+    ? ["Der gezackte Rand im Buch ist geblieben. Die halbe Seite liegt nun in Danzig.", "Vierzig Last Roggen. Du kennst die Zeile inzwischen auswendig."]
+    : s.campaign?.facts.includes("seite-gefunden")
+    ? ["Du legst die halbe Seite an den gezackten Rand im Buch. Sie passt. Der Rest fehlt.", "Vierzig Last Roggen. Du liest die Zeile noch einmal."]
+    : ["Das Buch liegt aufgeschlagen beim Herbst 1368. Wo die Seite war, ist nur noch ein Rand.", "Bertrams Mantel hängt noch über dem Stuhl. Niemand hat ihn weggeräumt."];
+  return { picture: "nachlass", title: "Bertrams Schreibtisch", line: weekly(s, lines), ambience: "regen", music: "kontobuch" };
+}
+
 export function ledgerRoom(s: GameState): Room {
   const lines = s.player.money < 0
     ? ["Die Truhe ist leer. Die roten Zahlen im Buch wollen nicht weniger werden."]

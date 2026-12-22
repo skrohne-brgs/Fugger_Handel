@@ -1,6 +1,10 @@
 // Oberfläche: zeichnet den Spielzustand und leitet Klicks an die Spiellogik weiter.
 import { formatDate, isWinterSeason, monthOf, seasonName } from "../engine/calendar";
 import { SHIP_TYPES, type CityId, type GoodId, type ShipTypeId } from "../engine/data";
+import {
+  advanceCampaign, answerLetter, closeLetter, finishChapter, openLetter, payDebt,
+} from "../engine/campaign/campaign";
+import { newCampaign, toFreeGame } from "../engine/campaign/start";
 import { propose, sendGift } from "../engine/family";
 import { loanOffers, repayLoan, takeLoan } from "../engine/finance";
 import {
@@ -17,13 +21,16 @@ import {
 } from "../engine/society";
 import { takeScenes } from "../engine/scenes";
 import { backroomHtml } from "./backroom";
+import { letterHtml, letterPicture } from "./letters";
+import { introHtml, menuHtml, type Mode } from "./menu";
+import { chapterEndHtml, questsHtml, trackerHtml } from "./quests";
 import { Cinema, filmsOn, setFilms } from "./cinema";
 import { harborHtml, type HarborUi } from "./harbor";
 import { houseHtml } from "./house";
 import { ledgerHtml, weeklyCosts } from "./ledger";
 import { baseMapSvg, compassSvg, dynamicLayerSvg, MapView } from "./map";
 import { pictureUrl, type PictureId } from "./pictures";
-import { backRoom, cityRoom, houseRoom, ledgerRoom, type Room } from "./room";
+import { backRoom, cityRoom, houseRoom, ledgerRoom, questRoom, type Room } from "./room";
 import { mapScore, setMusic, type Track } from "./music";
 import { SCENES } from "./scenes";
 import { changeVolume, play, setAmbience, toggleMute } from "./sound";
@@ -32,19 +39,25 @@ import { isMuted, musicVolume, noiseVolume } from "./volume";
 import { HELP_HTML, testamentHtml, victoryHtml } from "./story";
 import { escapeHtml, mark } from "./util";
 
+/** Drei Fächer: freies Spiel, laufende Kampagne und der Stand am Kapitelbeginn */
+export type Slot = Mode | "kapitel";
+
 export interface Persistence {
-  load(): GameState | undefined;
-  save(state: GameState): void;
-  clear(): void;
+  load(slot: Slot): GameState | undefined;
+  save(slot: Slot, state: GameState): void;
 }
 
-type Tab = "hafen" | "haus" | "konto" | "hinterzimmer";
+type Tab = "auftraege" | "hafen" | "haus" | "konto" | "hinterzimmer";
 
 interface UiState extends HarborUi {
   tab: Tab;
   /** Tag, bis zu dem die Chronik als gelesen gilt */
   seenDay: number;
-  modal?: "intro" | "help" | "buyship" | "rename" | "newgame" | "gameover" | "victory" | "sellship" | "album" | "sound";
+  modal?: "menu" | "intro" | "help" | "buyship" | "rename" | "newgame" | "gameover" | "victory" | "sellship" | "album" | "sound"
+    | "letter" | "reread" | "chapter" | "retry" | "tofree";
+  /** welches Spiel begonnen werden soll */
+  mode?: Mode;
+  letterId?: string;
   buyShipType?: ShipTypeId;
   pendingShipId?: number;
 }
@@ -55,6 +68,11 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "konto", label: "Kontobuch" },
   { id: "hinterzimmer", label: "Hinterzimmer" },
 ];
+
+/** In der Kampagne kommt das Auftragsbuch hinzu */
+function tabsOf(s: GameState): { id: Tab; label: string }[] {
+  return s.campaign ? [{ id: "auftraege", label: "Aufträge" }, ...TABS] : TABS;
+}
 
 /** Bildstreifen am Kopf eines Dialogs */
 function pictureStrip(id: PictureId): string {
@@ -83,16 +101,30 @@ export class App {
     this.stage = new Stage(this.root.querySelector<HTMLElement>("#room-stage")!, { fps: 30, maxWidth: 1600 });
     this.mapView = new MapView(this.root.querySelector<SVGSVGElement>("#map")!, () => this.renderMap());
 
-    const saved = persistence.load();
-    if (saved) {
-      this.state = saved;
-      this.ui.seenDay = saved.day - 7;
-      this.selectDefaults();
-      if (saved.gameOver) this.ui.modal = "gameover";
-    } else {
-      this.ui.modal = "intro";
-    }
+    this.ui.modal = "menu";
     this.render();
+  }
+
+  /** Einen Spielstand aufnehmen, neu oder gespeichert */
+  private enter(state: GameState, seenDay: number): void {
+    this.state = state;
+    this.ui = { seenDay, tab: "hafen" };
+    this.selectDefaults();
+    this.commit();
+  }
+
+  private openMenu(): void {
+    this.state = undefined;
+    this.ui = { seenDay: 0, tab: "hafen", modal: "menu" };
+    this.render();
+  }
+
+  /** Das laufende Kapitel von seinem Anfang an, mit neuem Wetter */
+  private retryChapter(): void {
+    const start = this.persistence.load("kapitel");
+    if (!start) return this.toast({ ok: false, message: "Der Anfang des Kapitels ist nicht mehr gespeichert." });
+    start.rng = Date.now() >>> 0;
+    this.enter(start, start.day - 1);
   }
 
   // ------------------------------------------------------------ Grundgerüst
@@ -116,6 +148,7 @@ export class App {
               <button class="ghost room-back" data-action="leave-room">Zur Karte</button>
               <div class="room-caption"><h2></h2><p></p></div>
             </div>
+            <div id="tracker"></div>
             <div id="toast" class="toast" role="status" aria-live="polite"></div></section>
           <aside class="side">
             <nav class="tabs" id="tabs" role="tablist"></nav>
@@ -147,6 +180,7 @@ export class App {
       const s = this.state;
       top.innerHTML = this.topbarHtml(s);
       tabs.innerHTML = this.tabsHtml(s);
+      tabs.classList.toggle("five", tabsOf(s).length > 4);
       const scroll = side.scrollTop;
       side.innerHTML = this.tabBodyHtml(s);
       side.scrollTop = scroll;
@@ -158,6 +192,7 @@ export class App {
       side.innerHTML = "";
       chron.innerHTML = "";
     }
+    this.root.querySelector("#tracker")!.innerHTML = this.state && !this.room() ? trackerHtml(this.state) : "";
     this.renderRoom();
     this.root.querySelector("#modal")!.innerHTML = this.modalHtml();
     const focus = this.root.querySelector<HTMLElement>("#modal [autofocus]");
@@ -169,6 +204,7 @@ export class App {
     const s = this.state;
     if (!s) return undefined;
     switch (this.ui.tab) {
+      case "auftraege": return questRoom(s);
       case "haus": return houseRoom(s);
       case "konto": return ledgerRoom(s);
       case "hinterzimmer": return backRoom(s);
@@ -202,6 +238,7 @@ export class App {
     if (!s) return ["ausfahrt"];
     if (this.ui.modal === "victory") return ["triumph"];
     if (this.ui.modal === "gameover") return ["trauer"];
+    if (this.ui.modal === "chapter") return [s.campaign?.status === "geschafft" ? "triumph" : "trauer"];
     return room?.music ? [room.music] : mapScore(monthOf(s.day));
   }
 
@@ -227,7 +264,7 @@ export class App {
       <div class="spacer"></div>
       <button class="ghost icon" data-action="sound" title="Musik und Geräusche (M: Ton an/aus)" aria-label="Musik und Geräusche einstellen">${isMuted() ? "🔇" : "🔔"}</button>
       <button class="ghost" data-action="help" title="Wie man Handel treibt">Hilfe</button>
-      <button class="ghost" data-action="newgame-ask">Neues Spiel</button>
+      <button class="ghost" data-action="menu" title="Der Spielstand wird laufend gesichert">Hauptmenü</button>
       <button class="primary end-week" data-action="end-week" title="Leertaste" ${s.gameOver ? "disabled" : ""}>Woche beenden</button>`;
   }
 
@@ -240,11 +277,12 @@ export class App {
   }
 
   private tabsHtml(s: GameState): string {
-    return TABS.map((t) => `<button role="tab" aria-selected="${this.ui.tab === t.id}" class="tab ${this.ui.tab === t.id ? "on" : ""}" data-action="tab" data-tab="${t.id}">${t.label}${this.tabAlert(s, t.id)}</button>`).join("");
+    return tabsOf(s).map((t) => `<button role="tab" aria-selected="${this.ui.tab === t.id}" class="tab ${this.ui.tab === t.id ? "on" : ""}" data-action="tab" data-tab="${t.id}">${t.label}${this.tabAlert(s, t.id)}</button>`).join("");
   }
 
   private tabBodyHtml(s: GameState): string {
     switch (this.ui.tab) {
+      case "auftraege": return questsHtml(s);
       case "haus": return houseHtml(s);
       case "konto": return ledgerHtml(s);
       case "hinterzimmer": return backroomHtml(s);
@@ -271,22 +309,24 @@ export class App {
     if (!m) return "";
     const s = this.state;
     let inner = "";
-    if (m === "intro") {
-      inner = `
-        <div class="letter">
-          <h1>Kogge &amp; Kontor</h1>
-          <p class="subtitle">Ein Kaufmannsleben zur Zeit der Hanse</p>
-          <div class="letter-body" id="letter-body">${testamentHtml("Holste", "m")}</div>
-          <form class="intro-form" data-form="intro">
-            <label>Vorname <input name="first" value="Jakob" maxlength="24" autofocus required /></label>
-            <label>Familienname <input name="family" value="Holste" maxlength="24" required /></label>
-            <fieldset class="gender"><legend>Erbe oder Erbin</legend>
-              <label><input type="radio" name="gender" value="m" checked /> Kaufmann</label>
-              <label><input type="radio" name="gender" value="f" /> Kauffrau</label>
-            </fieldset>
-            <button class="primary" type="submit">Das Erbe antreten</button>
-          </form>
-        </div>`;
+    if (m === "menu") {
+      inner = menuHtml({ kampagne: this.persistence.load("kampagne"), frei: this.persistence.load("frei") });
+    } else if (m === "intro") {
+      inner = introHtml(this.ui.mode ?? "frei");
+    } else if (m === "letter" && s) {
+      const record = openLetter(s);
+      inner = record ? letterHtml(s, record) : "";
+    } else if (m === "reread" && s) {
+      const record = s.campaign?.letters.find((l) => l.id === this.ui.letterId);
+      inner = record ? letterHtml(s, record, true) : "";
+    } else if (m === "chapter" && s) {
+      inner = chapterEndHtml(s);
+    } else if (m === "retry") {
+      inner = `<div class="dialog"><h3>Kapitel wiederholen?</h3><p>Der jetzige Stand der Kampagne wird dabei durch den Anfang des Kapitels ersetzt.</p>
+        <div class="actions"><button data-action="menu" autofocus>Zum Hauptmenü</button><button class="primary danger" data-action="retry">Von vorn beginnen</button></div></div>`;
+    } else if (m === "tofree") {
+      inner = `<div class="dialog"><h3>Freies Spiel überschreiben?</h3><p>Es gibt bereits ein freies Spiel. Es geht verloren, wenn du diesen Stand übernimmst. Die Kampagne bleibt in jedem Fall erhalten.</p>
+        <div class="actions"><button data-action="menu" autofocus>Abbrechen</button><button class="primary danger" data-action="to-free-now">Überschreiben</button></div></div>`;
     } else if (m === "help") {
       inner = `<div class="dialog wide">${HELP_HTML}${this.filmSwitchHtml()}<div class="actions"><button class="primary" data-action="close" autofocus>Verstanden</button></div></div>`;
     } else if (m === "sound") {
@@ -301,8 +341,8 @@ export class App {
       inner = `<div class="dialog album"><h3>Erinnerungen des Hauses ${escapeHtml(s.player.familyName)}</h3><div class="memories">${cards.join("")}</div>
         ${this.filmSwitchHtml()}<div class="actions"><button class="primary" data-action="close" autofocus>Schließen</button></div></div>`;
     } else if (m === "newgame") {
-      inner = `<div class="dialog"><h3>Neues Spiel beginnen?</h3><p>Der jetzige Spielstand geht dabei verloren.</p>
-        <div class="actions"><button data-action="close" autofocus>Abbrechen</button><button class="primary danger" data-action="newgame">Neu beginnen</button></div></div>`;
+      inner = `<div class="dialog"><h3>${this.ui.mode === "kampagne" ? "Kampagne neu beginnen?" : "Neues Spiel beginnen?"}</h3><p>Der gespeicherte Stand ${this.ui.mode === "kampagne" ? "der Kampagne" : "des freien Spiels"} geht verloren, sobald du das Erbe antrittst.</p>
+        <div class="actions"><button data-action="menu" autofocus>Abbrechen</button><button class="primary danger" data-action="newgame" data-mode="${this.ui.mode ?? "frei"}">Neu beginnen</button></div></div>`;
     } else if (m === "buyship" && s && this.ui.buyShipType) {
       const t = SHIP_TYPES[this.ui.buyShipType];
       inner = `<div class="dialog">${pictureStrip("werft")}<h3>Eine ${t.name} erwerben</h3>
@@ -322,13 +362,18 @@ export class App {
     } else if (m === "gameover" && s) {
       inner = `<div class="dialog"><h3>Das Ende des Hauses ${escapeHtml(s.player.familyName)}</h3><p>${escapeHtml(s.gameOver ?? "")}</p>
         <p class="muted">${formatDate(s.day)} · ${s.stats.voyages} Seereisen · ${s.player.generation}. Generation</p>
-        <div class="actions"><button class="primary" data-action="newgame">Neues Spiel</button></div></div>`;
+        <div class="actions"><button data-action="menu">Hauptmenü</button><button class="primary" data-action="newgame" data-mode="frei">Neues Spiel</button></div></div>`;
     } else if (m === "victory" && s) {
       inner = `<div class="letter victory">${victoryHtml(s)}
-        <div class="actions"><button data-action="newgame-ask">Neues Spiel</button><button class="primary" data-action="close" autofocus>Weiterspielen</button></div></div>`;
+        <div class="actions"><button data-action="menu">Hauptmenü</button><button class="primary" data-action="close" autofocus>Weiterspielen</button></div></div>`;
     }
-    const scenery: Partial<Record<NonNullable<UiState["modal"]>, PictureId>> = { intro: "brief", gameover: "bankrott", victory: "hansetag" };
-    const pic = scenery[m];
+    const scenery: Partial<Record<NonNullable<UiState["modal"]>, PictureId>> = { menu: "ausfahrt", intro: this.ui.mode === "kampagne" ? "nachlass" : "brief", gameover: "bankrott", victory: "hansetag" };
+    let pic = scenery[m];
+    if (m === "letter" && s) pic = letterPicture(openLetter(s)?.id ?? "");
+    if (m === "reread") pic = letterPicture(this.ui.letterId ?? "");
+    if (m === "chapter" && s) pic = s.campaign?.status === "geschafft" ? "haus" : "bankrott";
+    // Hilfsdialoge des Hauptmenüs behalten dessen Bild
+    if (!s && !pic) pic = "ausfahrt";
     return `<div class="backdrop ${pic ? "scenic" : ""}">${pic ? `<div class="backdrop-pic" style="background-image: url('${pictureUrl(pic)}')"></div>` : ""}${inner}</div>`;
   }
 
@@ -349,10 +394,11 @@ export class App {
   private commit(r?: Result, cue?: "coin" | "bell"): void {
     const s = this.state;
     if (r) play(!r.ok ? "error" : cue ?? "page");
+    if (s) advanceCampaign(s, false);
     const scenes = s ? takeScenes(s) : [];
     if (s) {
       if (this.ui.selectedShipId !== undefined && !shipById(s, this.ui.selectedShipId)) this.ui.selectedShipId = s.ships[0]?.id;
-      this.persistence.save(s);
+      this.save(s);
     }
     this.render();
     this.cinema.play(filmsOn() ? scenes : [], () => {
@@ -364,13 +410,19 @@ export class App {
   /** Nach den Filmen: Sieg oder Ende des Hauses verkünden, den Raum wieder beleben */
   private finale(): void {
     const s = this.state;
-    if (s?.gameOver) this.ui.modal = "gameover";
+    if (s?.campaign && (s.gameOver || s.campaign.status !== "laufend")) this.ui.modal = "chapter";
+    else if (s?.gameOver) this.ui.modal = "gameover";
+    else if (s && openLetter(s) && !this.ui.modal) this.ui.modal = "letter";
     else if (s?.victory && !s.flags.includes("sieg-gefeiert")) {
       s.flags.push("sieg-gefeiert");
       this.ui.modal = "victory";
-      this.persistence.save(s);
+      this.save(s);
     }
     this.render();
+  }
+
+  private save(s: GameState): void {
+    this.persistence.save(s.campaign ? "kampagne" : "frei", s);
   }
 
   private onKeyOnElement(e: KeyboardEvent): void {
@@ -387,11 +439,15 @@ export class App {
     if (this.cinema.playing) return this.cinema.key(e);
     if (e.key === "Escape" && !this.ui.modal && this.room()) return this.leaveRoom();
     if (this.ui.modal) {
-      if (e.key === "Escape" && this.ui.modal !== "intro" && this.ui.modal !== "gameover") {
-        this.ui.modal = undefined;
-        this.render();
+      if (e.key !== "Escape") return;
+      if (this.ui.modal === "intro") return this.openMenu();
+      if (["menu", "gameover", "chapter", "retry", "tofree"].includes(this.ui.modal)) return;
+      if (this.ui.modal === "letter") {
+        const record = this.state && openLetter(this.state);
+        if (record) this.putAway(record.id);
+        return;
       }
-      return;
+      return this.closeModal();
     }
     if (t.closest("input, textarea, button, [role=button], summary")) return;
     if (e.key === " " && this.state && !this.state.gameOver) {
@@ -403,10 +459,25 @@ export class App {
       this.render();
     }
     const n = Number(e.key);
-    if (n >= 1 && n <= TABS.length && this.state) {
-      this.ui.tab = TABS[n - 1].id;
+    const tabs = this.state ? tabsOf(this.state) : [];
+    if (n >= 1 && n <= tabs.length) {
+      this.ui.tab = tabs[n - 1].id;
       this.render();
     }
+  }
+
+  /** Dialog schließen; aus dem Hauptmenü heraus führt er dorthin zurück */
+  private closeModal(): void {
+    this.ui.modal = this.state ? undefined : "menu";
+    this.render();
+  }
+
+  /** Einen gelesenen Brief weglegen; der nächste folgt sofort */
+  private putAway(id: string): void {
+    const s = this.state;
+    if (!s || !closeLetter(s, id).ok) return;
+    this.ui.modal = undefined;
+    this.commit();
   }
 
   /** zurück zur Karte */
@@ -447,8 +518,15 @@ export class App {
         setFilms(!filmsOn());
         return this.render();
       case "close":
-        this.ui.modal = undefined;
-        return this.render();
+        return this.closeModal();
+      case "menu":
+        return this.openMenu();
+      case "continue": {
+        const saved = this.persistence.load(d.mode as Mode);
+        return saved ? this.enter(saved, saved.day - 7) : undefined;
+      }
+      case "retry":
+        return this.retryChapter();
       case "zoom-in":
         return this.mapView.zoomBy(1.5);
       case "zoom-out":
@@ -456,12 +534,12 @@ export class App {
       case "zoom-reset":
         return this.mapView.reset();
       case "newgame-ask":
+        this.ui.mode = d.mode as Mode;
         this.ui.modal = "newgame";
         return this.render();
       case "newgame":
-        this.persistence.clear();
         this.state = undefined;
-        this.ui = { seenDay: 0, modal: "intro", tab: "hafen" };
+        this.ui = { seenDay: 0, modal: "intro", tab: "hafen", mode: d.mode as Mode };
         return this.render();
     }
     if (!s) return;
@@ -483,6 +561,36 @@ export class App {
       }
       case "end-week":
         return this.doEndWeek();
+      // Kampagne
+      case "answer": {
+        const r = answerLetter(s, d.letter!, d.choice!);
+        play(r.ok ? "page" : "error");
+        this.save(s);
+        this.render();
+        return r.ok ? undefined : this.toast(r);
+      }
+      case "letter-close":
+        play("page");
+        return this.putAway(d.letter!);
+      case "reread":
+        this.ui.letterId = d.letter;
+        this.ui.modal = "reread";
+        return this.render();
+      case "pay-debt":
+        return this.commit(payDebt(s, d.debt!, n("amount")), "coin");
+      case "finish-chapter":
+        return this.commit(finishChapter(s), "bell");
+      case "retry-ask":
+        this.ui.modal = "retry";
+        return this.render();
+      case "to-free":
+        if (this.persistence.load("frei")) {
+          this.ui.modal = "tofree";
+          return this.render();
+        }
+        return this.continueFree();
+      case "to-free-now":
+        return this.continueFree();
       case "tab":
         this.sideScroll.set(this.ui.tab, this.root.querySelector<HTMLElement>("#side")!.scrollTop);
         this.ui.tab = d.tab as Tab;
@@ -578,6 +686,11 @@ export class App {
     }
   }
 
+  private continueFree(): void {
+    const copy = this.state && toFreeGame(this.state);
+    if (copy) this.enter(copy, copy.day - 7);
+  }
+
   /** Formulare der Dialoge */
   handleSubmit(form: HTMLFormElement): void {
     const data = new FormData(form);
@@ -586,10 +699,10 @@ export class App {
       const first = String(data.get("first") ?? "").trim() || "Jakob";
       const family = String(data.get("family") ?? "").trim() || "Holste";
       const gender = (String(data.get("gender") ?? "m") === "f" ? "f" : "m") as Gender;
-      this.state = newGame(first, family, Date.now(), gender);
-      this.ui = { seenDay: this.state.day - 1, tab: "hafen" };
-      this.selectDefaults();
-      return this.commit();
+      const campaign = form.dataset.mode === "kampagne";
+      const state = campaign ? newCampaign(first, family, Date.now(), gender) : newGame(first, family, Date.now(), gender);
+      if (campaign) this.persistence.save("kapitel", state);
+      return this.enter(state, state.day - 1);
     }
     const s = this.state;
     if (!s) return;

@@ -25,6 +25,40 @@ export interface Scene {
 const wide: Camera = [0.5, 0.5, 1.02];
 
 export const SCENES: Record<SceneId, Scene> = {
+  "k1-auftakt": {
+    title: () => "Erstes Kapitel: Das Erbe",
+    music: "ausfahrt", ambience: "regen",
+    shots: [
+      { pic: "hafen-luebeck", from: [0.6, 0.45, 1.4], to: [0.45, 0.5, 1.08], text: () => "Lübeck, im Frühjahr 1370. Der Krieg gegen den Dänenkönig ist gewonnen. Doch nicht jedes Haus hat ihn überstanden." },
+      { pic: "trauer", from: [0.45, 0.55, 1.45], to: [0.55, 0.5, 1.12], text: (v) => `An einem Regentag wird der Kaufmann Bertram ${v.haus} begraben. Wenige sind gekommen. Einige von ihnen nur, weil er ihnen Geld schuldete.` },
+      { pic: "nachlass", from: [0.45, 0.6, 1.7], to: wide, text: (v) => `In der Mengstraße brennt noch Licht. Eine fast leere Truhe, ein Buch, dem eine Seite fehlt: Das alles gehört nun ${v.name}.` },
+    ],
+  },
+  "k1-seite": {
+    title: () => "Vierzig Last Roggen",
+    music: "hinterzimmer", ambience: "wind",
+    shots: [
+      { pic: "hafen-wendisch", from: [0.3, 0.45, 1.4], to: [0.55, 0.5, 1.1], text: () => "Stralsund. Hier haben die Städte ihren Frieden besiegelt. Und hier liegt, was Bertram niemandem sagen konnte." },
+      { pic: "seite", from: [0.4, 0.55, 1.6], to: wide, text: () => "Eine halbe Seite, mitten durchgerissen. Es geht um Korn für den Feind, mitten im Krieg, auf seinem eigenen Schiff." },
+    ],
+  },
+  "k1-gerettet": {
+    title: () => "Schuldenfrei",
+    music: "triumph", ambience: "saal",
+    shots: [
+      { pic: "zahltag", from: [0.4, 0.6, 1.6], to: [0.5, 0.5, 1.1], text: () => "Münze um Münze geht über das grüne Tuch. Hermen Stenvort zählt selbst nach. Es fehlt kein Pfennig." },
+      { pic: "haus", from: [0.35, 0.55, 1.4], to: [0.5, 0.5, 1.08], text: (v) => `In der Mengstraße brennt an diesem Abend das große Feuer. Das Haus ${v.haus} gehört wieder sich selbst.` },
+      { pic: "seite", from: [0.55, 0.5, 1.15], to: [0.42, 0.55, 1.6], text: (v) => v.seite ? "Nur die halbe Seite liegt noch auf dem Tisch. Irgendwo hat jemand die andere Hälfte. Und er weiß, dass man nach ihm sucht." : "Nur eines bleibt offen: Wer hat Bertram ruiniert? In Stralsund wartet ein versiegelter Umschlag auf den, der danach fragt." },
+    ],
+  },
+  "k1-verloren": {
+    title: () => "Die Schlüssel",
+    music: "trauer", ambience: "wind",
+    shots: [
+      { pic: "zahltag", from: [0.6, 0.5, 1.4], to: [0.35, 0.5, 1.2], text: () => "Martini 1371. Die Waage schwankt, dann bleibt sie stehen. Es reicht nicht." },
+      { pic: "bankrott", from: [0.5, 0.5, 1.4], to: wide, text: (v) => `Hermen Stenvort nimmt die Schlüssel vom Haken. Das Haus ${v.haus} hat keine Tür mehr in der Mengstraße.` },
+    ],
+  },
   erbe: {
     title: () => "Das Erbe des Oheims",
     music: "ausfahrt", ambience: "regen",

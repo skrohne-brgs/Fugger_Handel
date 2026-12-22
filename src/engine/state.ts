@@ -2,6 +2,7 @@
 import type { SceneCue } from "./scenes";
 import type { CityId, GoodId, ShipTypeId } from "./data";
 import type { Markets } from "./market";
+import type { Campaign } from "./campaign/types";
 
 export const SAVE_VERSION = 2;
 export const HOME_CITY: CityId = "luebeck";
@@ -193,6 +194,8 @@ export interface GameState {
   /** gesehene Filmsequenzen – zum Wiedersehen in den „Erinnerungen“ */
   album?: SceneCue[];
   victory?: boolean;
+  /** nur in der Kampagne vorhanden */
+  campaign?: Campaign;
   gameOver?: string;
 }
 

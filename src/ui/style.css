@@ -617,3 +617,70 @@ button.danger { background: linear-gradient(#ad3a2e, #5a140f); }
 .dialog .slider { display: grid; grid-template-columns: 6.5em 1fr 3.6em; align-items: center; gap: 12px; margin: 12px 0; font-size: 1.02rem; }
 .dialog .slider input { accent-color: var(--red-dark); width: 100%; }
 .dialog .slider output { text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- Hauptmenü */
+.letter.menu { max-width: 820px; }
+.menu-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.menu-card { display: flex; flex-direction: column; padding: 16px 18px; border: 1px solid var(--line); background: rgba(255, 248, 226, 0.55); }
+.menu-card h2 { font-family: var(--font-head); font-weight: normal; font-size: 1.5rem; color: var(--red-dark); margin: 0 0 6px; }
+.menu-card p { margin: 0 0 10px; line-height: 1.4; }
+.menu-save { border-left: 3px solid var(--gold); padding-left: 10px; color: var(--ink-soft); font-size: 0.95rem; }
+.menu-buttons { display: flex; gap: 10px; margin-top: auto; }
+
+/* ---------------------------------------------------------------- Briefe und Gespräche */
+.message { display: grid; grid-template-columns: 230px minmax(0, 1fr); width: 100%; max-width: 900px; background: var(--parchment); border: 1px solid #6e5434; border-radius: 3px; box-shadow: 0 16px 50px rgba(0, 0, 0, 0.65); overflow: hidden; }
+.message figure { margin: 0; background: #1a120a; color: var(--gold-soft); display: flex; flex-direction: column; }
+.message figure img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
+.message figcaption { padding: 10px 14px 14px; line-height: 1.3; }
+.message figcaption b { display: block; font-family: var(--font-head); font-weight: normal; font-size: 1.12rem; }
+.message figcaption small { opacity: 0.75; }
+.message-text { padding: 20px 28px 18px; font-family: var(--font-head); font-size: 1.1rem; line-height: 1.48; color: #3a2a17; }
+.message.written .message-text { background: radial-gradient(ellipse at center, #f8efd8 0%, var(--parchment) 55%, var(--parchment-3) 100%); }
+.message-text h2 { font-weight: normal; font-size: 1.6rem; color: var(--red-dark); margin: 0; }
+.message-text p { margin: 9px 0; }
+.message-text .letter-place { text-align: left; font-size: 0.95rem; color: var(--ink-faint); margin: 0 0 12px; }
+.choices { display: grid; gap: 8px; margin-top: 16px; }
+.choices button { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; text-align: left; padding: 9px 14px; font-size: 1.05rem; white-space: normal; }
+.choices small { color: var(--ink-soft); white-space: nowrap; }
+.outcome { margin-top: 14px; padding: 2px 0 0 14px; border-left: 3px solid var(--gold); }
+.outcome b { font-weight: normal; font-style: italic; color: var(--red-dark); }
+.outcome p { margin: 5px 0; }
+.chapter-end h1 { font-size: 2.4rem; }
+
+/* ---------------------------------------------------------------- Auftragsbuch */
+.goals, .letters { list-style: none; margin: 0; padding: 0; }
+.goal { padding: 8px 0; border-top: 1px dashed var(--line); }
+.goal:first-child { border-top: none; }
+.goal b { font-family: var(--font-head); font-weight: normal; font-size: 1.12rem; }
+.goal.main b { color: var(--red-dark); font-size: 1.2rem; }
+.goal p { margin: 3px 0 5px; line-height: 1.38; }
+.goal .badge { margin-left: 8px; }
+.goal.done b { color: var(--ink-faint); }
+.deadline { margin: 0 0 6px; color: var(--ink-soft); }
+.deadline.warn { color: var(--red-dark); }
+.debt { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 8px 0; border-top: 1px dashed var(--line); }
+.debt:first-of-type { border-top: none; }
+.debt small { display: block; line-height: 1.3; }
+.debt-pay { text-align: right; flex: none; }
+.debt-sum { display: block; font-family: var(--font-head); font-size: 1.15rem; margin-bottom: 4px; }
+.link-row { display: flex; align-items: center; gap: 11px; width: 100%; padding: 5px 6px; background: none; border: none; box-shadow: none; text-align: left; }
+.link-row:hover { background: rgba(201, 162, 79, 0.2); }
+.link-row img { width: 34px; height: 44px; object-fit: cover; object-position: 50% 20%; border: 1px solid #6e5434; }
+.link-row b { display: block; font-family: var(--font-head); font-weight: normal; font-size: 1.05rem; }
+.link-row small { color: var(--ink-faint); }
+
+/* Merkzettel auf der Karte */
+.tracker { position: absolute; right: 14px; top: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; max-width: 210px; padding: 8px 12px; text-align: left; background: rgba(243, 230, 196, 0.94); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.tracker b { font-family: var(--font-head); font-weight: normal; font-size: 1.1rem; color: var(--red-dark); }
+.tracker small { color: var(--ink-soft); }
+.tracker span { font-size: 0.9rem; padding-top: 3px; }
+.tracker span::before { content: "◦ "; }
+
+@media (max-height: 760px) {
+  .message { grid-template-columns: 190px minmax(0, 1fr); }
+  .message-text { font-size: 1.02rem; line-height: 1.4; padding: 14px 24px; }
+}
+
+/* fünf Reiter in der Kampagne: jeder so breit wie sein Wort */
+.tabs.five .tab { flex: 1 1 auto; font-size: 0.94rem; padding-left: 5px; padding-right: 5px; }
+@media (max-width: 1300px) { .tabs.five .tab { font-size: 0.86rem; padding-left: 3px; padding-right: 3px; } }

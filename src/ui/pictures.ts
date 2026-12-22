@@ -9,7 +9,8 @@ export type PictureId =
   | "hafen-luebeck" | "hafen-wendisch" | "hafen-danzig" | "hafen-elbe" | "hafen-west" | "hafen-london"
   | "hafen-nord" | "hafen-stockholm" | "hafen-ost" | "hafen-ostsee" | "hafen-schonen"
   | "ausfahrt" | "werft" | "sturm" | "sturmflut" | "seeraeuber" | "eis"
-  | "hochzeit" | "trauer" | "pest" | "brand" | "gericht" | "rat" | "hansetag" | "kaiser" | "aufruhr" | "bankrott";
+  | "hochzeit" | "trauer" | "pest" | "brand" | "gericht" | "rat" | "hansetag" | "kaiser" | "aufruhr" | "bankrott"
+  | "nachlass" | "seite" | "zahltag" | "diele" | "winterabend";
 
 export type Weather = "schnee" | "regen" | "funken" | "nebel" | "staub";
 
@@ -62,6 +63,11 @@ export const PICTURES: Record<PictureId, Picture> = {
   kaiser: { weather: ["staub"] },
   aufruhr: { light: [[0.365, 0.88, 0.12, 0.4], [0.56, 0.88, 0.12, 0.4], [0.76, 0.87, 0.16, 0.4], [0.08, 0.68, 0.2, 0.3]], weather: ["nebel"] },
   bankrott: { weather: ["staub"] },
+  nachlass: { fire: [[0.091, 0.34, 0.01, 0.045]], light: [[0.091, 0.38, 0.42, 0.3]], weather: ["staub"] },
+  seite: { fire: [[0.766, 0.05, 0.014, 0.07]], light: [[0.766, 0.12, 0.6, 0.3]], weather: ["staub"] },
+  zahltag: { light: [[0.345, 0.48, 0.16, 0.22], [0.49, 0.48, 0.16, 0.22]], weather: ["staub"] },
+  diele: { fire: [[0.085, 0.61, 0.05, 0.09]], light: [[0.09, 0.62, 0.42, 0.3]], water: [[0.79, 0.52, 0.89, 0.63]], waves: 0.5, weather: ["staub"] },
+  winterabend: { fire: [[0.323, 0.465, 0.009, 0.035]], light: [[0.323, 0.5, 0.3, 0.26]], weather: ["staub"] },
 };
 
 export function pictureUrl(id: PictureId): string {

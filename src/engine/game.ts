@@ -1,6 +1,7 @@
 // Spielablauf: neues Spiel, Handel, Schiffe und der Wochenwechsel.
 // Die Teilbereiche (Betriebe, Finanzen, Politik, Familie, Ränke, Ereignisse, Rivalen)
 // liegen in eigenen Modulen; hier werden sie zusammengeführt.
+import { advanceCampaign } from "./campaign/campaign";
 import { cue } from "./scenes";
 import { dateOf, dayNumberOf, formatDate, isWinterSeason, monthOf } from "./calendar";
 import { FIXED_DAYS, MONTH_FLAVOR, RUMOR_SOURCES, SHIP_NAMES } from "./chronicle";
@@ -361,6 +362,17 @@ function arrive(state: GameState, ship: Ship): void {
   if (nextRandom(state) < risk) {
     const damage = randInt(state, 15, 35);
     ship.condition = Math.max(0, ship.condition - damage);
+    // Das erste Schiff der Kampagne trägt die Geschichte: Es kommt an, aber mit leeren Händen
+    if (ship.condition <= 0 && state.campaign && ship === state.ships[0]) {
+      ship.condition = 22;
+      ship.cargo = {};
+      ship.cost = {};
+      ship.location = { kind: "port", city: to };
+      observe(state, to);
+      cue(state, "sturm", { schiff: ship.name, nach: CITY_BY_ID[to].name }, true);
+      log(state, "warning", `Ohne Mast und mit gebrochenem Ruder treibt die „${ship.name}“ nach ${CITY_BY_ID[to].name}. Die Mannschaft lebt. Die Ladung liegt auf dem Meeresgrund.`);
+      return;
+    }
     if (ship.condition <= 0) {
       state.ships = state.ships.filter((s) => s.id !== ship.id);
       cue(state, "untergang", { schiff: ship.name, von: CITY_BY_ID[from].name, nach: CITY_BY_ID[to].name });
@@ -495,6 +507,7 @@ export function endWeek(state: GameState): Result {
     state.gameOver = "Ohne Schiff und ohne Silber ist der Handel am Ende. Das Haus muss aufgegeben werden.";
     log(state, "warning", state.gameOver);
   }
+  advanceCampaign(state, true);
   return ok(formatDate(state.day));
 }
 

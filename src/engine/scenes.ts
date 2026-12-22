@@ -5,7 +5,8 @@ export type SceneId =
   | "erbe" | "stapellauf" | "hochzeit" | "geburt" | "trauer" | "erbfolge"
   | "pest" | "brand" | "sturmflut" | "sturm" | "untergang" | "seeraeuber" | "eis"
   | "gericht-frei" | "gericht-schuldig" | "wahl" | "wahl-verloren" | "hansetag" | "gelage" | "zirkel"
-  | "kaiser" | "knochenhauer" | "vitalienbrueder" | "stoertebeker" | "bankrott";
+  | "kaiser" | "knochenhauer" | "vitalienbrueder" | "stoertebeker" | "bankrott"
+  | "k1-auftakt" | "k1-seite" | "k1-gerettet" | "k1-verloren";
 
 export interface SceneCue {
   id: SceneId;

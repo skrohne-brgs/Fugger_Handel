@@ -77,6 +77,10 @@ Was Fugger II ausgemacht hat, war die Atmosphäre aus Geschichte und Spielmechan
 - **Abstimmung:** Mit simulierten Spielern über 15–30 Jahre geprüft, dass ein sorgfältiger Händler wachsen kann und
   die Rivalen dennoch ernsthafte Konkurrenz bleiben.
 
+## Kampagne (Kapitel 1 umgesetzt)
+
+Eine Geschichte in sechs Kapiteln neben dem freien Spiel. Aufbau, Auflösung und Folgen der Entscheidungen: [KAMPAGNE.md](KAMPAGNE.md).
+
 ## Atmosphäre: Räume und Filme (umgesetzt)
 
 - **Räume:** Haus, Schreibkammer und Hinterzimmer haben je ein festes Gemälde mit bewegtem Feuer, Kerzenlicht und Staub,

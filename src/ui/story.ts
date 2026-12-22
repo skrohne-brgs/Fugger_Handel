@@ -51,6 +51,7 @@ export const HELP_HTML = `
   <h3>Wie man Handel treibt</h3>
   <ul>
     <li><b>Ziel:</b> Bringe dein Haus zu Reichtum und Ehre – über die Kaufleutekompanie und die Zirkelgesellschaft in den Rat, ins Bürgermeisteramt und schließlich an die Spitze des Hansetags.</li>
+    <li><b>Kampagne:</b> Der Reiter „Aufträge“ zeigt Ziele, Frist und Gläubiger. Schulden zahlst du dort in beliebigen Teilen. Alte Briefe kannst du nachlesen.</li>
     <li><b>Handeln:</b> Wähle ein Schiff im Hafen und kaufe oder verkaufe auf dem Markt. Jede Last verschiebt den Preis. In Städten mit Kontor handelt auch dein Speicher – umschalten über „Schiff / Speicher“.</li>
     <li><b>Segeln:</b> Schiff wählen, dann auf der Karte ein Ziel anklicken. Die Woche beendest du mit der Leertaste oder dem Knopf oben rechts.</li>
     <li><b>Wissen:</b> Preise kennst du nur, wo eines deiner Schiffe liegt oder ein Kontor steht. Andernorts siehst du den Stand deines letzten Besuchs.</li>
@@ -60,7 +61,7 @@ export const HELP_HTML = `
     <li><b>Hinterzimmer:</b> Gerichtsverfahren, Stimmenkauf und Ränke gegen die Rivalen. Wer erwischt wird, landet vor Gericht.</li>
     <li><b>Gefahren:</b> Winterstürme und Eis, Seeräuber (Bewaffnete helfen), Seuchen, Fehden und Sperren. Gerät die Kasse zu tief ins Minus, droht der Bankrott.</li>
     <li><b>Ansehen:</b> Ein Klick auf das Bild einer Stadt zeigt ihren Hafen in groß. Große Ereignisse werden als kurze Filme erzählt – nachzusehen unter „Erinnerungen“ in der Chronik.</li>
-    <li><b>Tasten:</b> Leertaste = Woche beenden (im Film: weiter) · M = Ton an/aus · 1–4 = Reiter wechseln · Esc = Dialog schließen, Film überspringen, zurück zur Karte.</li>
+    <li><b>Tasten:</b> Leertaste = Woche beenden (im Film: weiter) · M = Ton an/aus · 1–5 = Reiter wechseln · Esc = Dialog schließen, Film überspringen, zurück zur Karte.</li>
   </ul>
   <p class="muted">Musik: eigene Stücke, gespielt mit der Klangsammlung MuseScore General (F. Wen, M. Cowgill, S. C. Collins u. a., MIT-Lizenz). Gemälde: mit der Bild-KI von Canva erzeugt.</p>
 `;

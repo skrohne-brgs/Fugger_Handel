@@ -119,7 +119,7 @@ export function weeklyFamily(state: GameState): void {
         p.children.push(child);
         cue(state, "geburt", { kind: child.name, art: gender === "m" ? "Ein Sohn" : "Eine Tochter", haus: p.familyName });
         log(state, "family", `Freudige Kunde: ${gender === "m" ? "Ein Sohn" : "Eine Tochter"} ist geboren! Das Kind wird auf den Namen ${child.name} getauft.`);
-        if (nextRandom(state) < 0.02) {
+        if (nextRandom(state) < 0.02 && !(state.campaign && p.gender === "f")) {
           log(state, "family", `Doch die Geburt war schwer – ${p.gender === "f" ? p.firstName : p.spouse.name} erholt sich nicht mehr und stirbt im Kindbett.`);
           if (p.gender === "f") return die(state, "im Kindbett");
           p.spouse = undefined;
@@ -145,8 +145,8 @@ export function weeklyFamily(state: GameState): void {
     p.spouse = undefined;
     if (!state.suitors.length) generateSuitors(state);
   }
-  // Tod des Hausherrn
-  if (nextRandom(state) < (annualDeath(ageOf(state, p.birthDay)) * plague) / 52) {
+  // Tod des Hausherrn – in der Kampagne bestimmt die Geschichte, wer stirbt
+  if (!state.campaign && nextRandom(state) < (annualDeath(ageOf(state, p.birthDay)) * plague) / 52) {
     const age = ageOf(state, p.birthDay);
     die(state, plague > 1 ? "an der Pest" : age < 45 ? "an einem hitzigen Fieber" : age < 60 ? "nach kurzer, schwerer Krankheit" : "nach einem erfüllten Leben");
   }

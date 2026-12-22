@@ -6,31 +6,28 @@ import "@fontsource/eb-garamond/400-italic.css";
 import "@fontsource/eb-garamond/600.css";
 import "./ui/style.css";
 import { deserialize, serialize, type GameState } from "./engine/game";
-import { App, type Persistence } from "./ui/app";
+import { App, type Persistence, type Slot } from "./ui/app";
 
-const KEY = "kogge-und-kontor.spielstand";
+const KEYS: Record<Slot, string> = {
+  frei: "kogge-und-kontor.spielstand",
+  kampagne: "kogge-und-kontor.kampagne",
+  kapitel: "kogge-und-kontor.kapitel",
+};
 
 const persistence: Persistence = {
-  load(): GameState | undefined {
+  load(slot: Slot): GameState | undefined {
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = localStorage.getItem(KEYS[slot]);
       return raw ? deserialize(raw) : undefined;
     } catch {
       return undefined;
     }
   },
-  save(state: GameState): void {
+  save(slot: Slot, state: GameState): void {
     try {
-      localStorage.setItem(KEY, serialize(state));
+      localStorage.setItem(KEYS[slot], serialize(state));
     } catch {
       /* Speichern nicht möglich – Spiel läuft trotzdem weiter */
-    }
-  },
-  clear(): void {
-    try {
-      localStorage.removeItem(KEY);
-    } catch {
-      /* ignorieren */
     }
   },
 };
