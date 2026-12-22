@@ -1,44 +1,47 @@
-// Kleine, selbst erzeugte Klänge (WebAudio) – keine Audiodateien nötig.
-export type Cue = "coin" | "bell" | "error" | "fanfare" | "page";
+// Geräusche: kurze Klänge für die Bedienung und die Geräuschkulissen der Orte (WebAudio).
+import { refreshMusic, soundUrl } from "./music";
+import { isMuted, noiseVolume, setMusicVolume, setMuted, setNoiseVolume } from "./volume";
 
-const KEY = "kogge-und-kontor.ton";
+export type Cue = "coin" | "bell" | "error" | "page";
+
 let ctx: AudioContext | undefined;
-let muted = readMuted();
+/** Summe aller Kulissen; hier greift der Regler für die Geräusche */
+let master: GainNode | undefined;
 
-function readMuted(): boolean {
-  try {
-    return localStorage.getItem(KEY) === "aus";
-  } catch {
-    return false;
-  }
-}
-
-export function isMuted(): boolean {
-  return muted;
-}
-
-export function toggleMute(): boolean {
-  muted = !muted;
-  try {
-    localStorage.setItem(KEY, muted ? "aus" : "an");
-  } catch {
-    /* ignorieren */
-  }
-  if (muted) {
-    stopMood();
+export function toggleMute(): void {
+  setMuted(!isMuted());
+  if (isMuted()) {
     silence();
   } else {
     const wanted = ambience;
     ambience = "stille";
     setAmbience(wanted);
   }
-  return muted;
+  refreshMusic();
 }
 
+export function changeVolume(which: "musik" | "geraeusche", value: number): void {
+  if (which === "musik") {
+    setMusicVolume(value);
+    refreshMusic();
+  } else {
+    setNoiseVolume(value);
+    if (ctx && master) master.gain.setTargetAtTime(noiseGain(), ctx.currentTime, 0.05);
+  }
+}
+
+// Der voreingestellte Wert 0,8 entspricht der ursprünglichen Abmischung
+const noiseGain = () => (noiseVolume() / 0.8) ** 2;
+
 function audio(): AudioContext | undefined {
-  if (muted) return undefined;
+  if (isMuted()) return undefined;
   try {
-    ctx ??= new AudioContext();
+    if (!ctx) {
+      ctx = new AudioContext();
+      master = ctx.createGain();
+      master.gain.value = noiseGain();
+      master.connect(ctx.destination);
+    }
     if (ctx.state === "suspended") void ctx.resume();
     return ctx;
   } catch {
@@ -50,47 +53,21 @@ function audio(): AudioContext | undefined {
 document.addEventListener("visibilitychange", () => {
   if (!ctx) return;
   if (document.hidden) void ctx.suspend();
-  else if (!muted) void ctx.resume();
+  else if (!isMuted()) void ctx.resume();
 });
 
-/** ein einzelner, abklingender Ton */
-function tone(a: AudioContext, freq: number, start: number, dur: number, type: OscillatorType, gain: number): void {
-  const osc = a.createOscillator();
-  const g = a.createGain();
-  osc.type = type;
-  osc.frequency.value = freq;
-  g.gain.setValueAtTime(0.0001, start);
-  g.gain.exponentialRampToValueAtTime(gain, start + 0.008);
-  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-  osc.connect(g).connect(a.destination);
-  osc.start(start);
-  osc.stop(start + dur + 0.05);
-}
+const CUES: Record<Cue, string> = { coin: "k-muenze", bell: "k-glocke", error: "k-fehler", page: "k-zupf" };
+const clips = new Map<Cue, HTMLAudioElement>();
 
+/** Kurzer Klang zur Bedienung: Münzen, Schiffsglocke, Klopfen, angezupfte Saite */
 export function play(cue: Cue): void {
-  const a = audio();
-  if (!a) return;
-  const t = a.currentTime + 0.01;
-  switch (cue) {
-    case "coin":
-      tone(a, 1568, t, 0.12, "triangle", 0.05);
-      tone(a, 2093, t + 0.05, 0.18, "triangle", 0.04);
-      break;
-    case "bell":
-      // Schiffsglocke: Grundton mit unharmonischen Obertönen
-      for (const [f, g] of [[440, 0.07], [1108, 0.035], [1760, 0.02]] as const) tone(a, f, t, 1.4, "sine", g);
-      tone(a, 440, t + 0.35, 1.2, "sine", 0.05);
-      break;
-    case "error":
-      tone(a, 150, t, 0.18, "square", 0.025);
-      break;
-    case "page":
-      tone(a, 660, t, 0.08, "sine", 0.02);
-      break;
-    case "fanfare":
-      [523, 659, 784, 1046].forEach((f, i) => tone(a, f, t + i * 0.16, 0.5, "triangle", 0.06));
-      break;
-  }
+  const url = soundUrl(CUES[cue]);
+  if (isMuted() || !url) return;
+  let clip = clips.get(cue);
+  if (!clip) clips.set(cue, (clip = new Audio(url)));
+  clip.volume = noiseVolume() ** 2;
+  clip.currentTime = 0;
+  clip.play().catch(() => undefined);
 }
 
 // ---------------------------------------------------------------- Stimmung: Geräuschkulissen
@@ -157,7 +134,7 @@ export function setAmbience(next: Ambience): Ambience {
   const out = a.createGain();
   out.gain.value = 0;
   out.gain.setTargetAtTime(1, a.currentTime, 0.8);
-  out.connect(a.destination);
+  out.connect(master!);
   const nodes: AudioScheduledSourceNode[] = [];
   for (const l of LAYERS[next]) {
     const src = a.createBufferSource();
@@ -236,115 +213,4 @@ function gull(a: AudioContext, out: AudioNode, t: number): void {
   o.connect(g).connect(out);
   o.start(t);
   o.stop(t + 0.3);
-}
-
-// ---------------------------------------------------------------- Musik zu den Filmsequenzen
-
-export type Mood = "weit" | "festlich" | "zart" | "trauer" | "duester";
-
-/** Tonleiter (Halbtöne über dem Grundton), Schlagdauer und Melodie in Stufen; null = Pause */
-interface Tune { root: number; scale: number[]; beat: number; melody: (number | null)[]; pluck: number; drone: number }
-
-const DORIAN = [0, 2, 3, 5, 7, 9, 10];
-const MIXOLYDIAN = [0, 2, 4, 5, 7, 9, 10];
-const AEOLIAN = [0, 2, 3, 5, 7, 8, 10];
-
-const TUNES: Record<Mood, Tune> = {
-  weit: { root: 146.8, scale: DORIAN, beat: 0.62, melody: [0, 4, 3, 4, 6, null, 5, 4, 3, 2, 3, 4, 0, null, null, null], pluck: 0.06, drone: 0.03 },
-  festlich: { root: 196, scale: MIXOLYDIAN, beat: 0.27, melody: [0, 2, 4, 4, 5, 4, 7, null, 6, 5, 4, 2, 3, 4, 2, null, 0, 2, 4, 5, 6, 7, 4, null, 3, 2, 1, 2, 0, null, 0, null], pluck: 0.06, drone: 0.022 },
-  zart: { root: 220, scale: MIXOLYDIAN, beat: 0.55, melody: [4, 2, 0, null, 2, 4, 5, null, 4, 2, 1, null, 0, null, null, null], pluck: 0.045, drone: 0.014 },
-  trauer: { root: 130.8, scale: AEOLIAN, beat: 0.95, melody: [4, null, 3, 2, 1, null, 2, 0, null, 0, -1, 0, null, null], pluck: 0.055, drone: 0.034 },
-  duester: { root: 110, scale: AEOLIAN, beat: 0.8, melody: [0, null, null, 1, 0, null, null, null, 0, null, 5, 4, null, null, null, null], pluck: 0.05, drone: 0.045 },
-};
-
-let music: { out: GainNode; stop: () => void } | undefined;
-
-export function playMood(mood: Mood): void {
-  stopMood();
-  const a = audio();
-  if (!a) return;
-  const tune = TUNES[mood];
-  const out = a.createGain();
-  out.gain.value = 0;
-  out.gain.setTargetAtTime(1, a.currentTime, 0.5);
-  // Nachhall wie in einer Backsteinhalle
-  const hall = a.createConvolver();
-  const len = Math.round(a.sampleRate * 2.4);
-  const ir = a.createBuffer(2, len, a.sampleRate);
-  for (let ch = 0; ch < 2; ch++) {
-    const d = ir.getChannelData(ch);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
-  }
-  hall.buffer = ir;
-  const wet = a.createGain();
-  wet.gain.value = 0.5;
-  out.connect(a.destination);
-  out.connect(hall).connect(wet).connect(a.destination);
-
-  // Bordun: Grundton und Quinte wie von einer Drehleier
-  const drones = [1, 1.498, 0.5].map((r, i) => {
-    const o = a.createOscillator();
-    const f = a.createBiquadFilter();
-    const g = a.createGain();
-    o.type = "sawtooth";
-    o.frequency.value = tune.root * r;
-    o.detune.value = i * 4 - 4;
-    f.type = "lowpass";
-    f.frequency.value = 520;
-    g.gain.value = tune.drone * (i === 2 ? 0.8 : 0.5);
-    o.connect(f).connect(g).connect(out);
-    o.start();
-    return o;
-  });
-
-  let step = 0;
-  let at = a.currentTime + 0.9;
-  const schedule = () => {
-    while (at < a.currentTime + 0.6) {
-      const n = tune.melody[step % tune.melody.length];
-      if (n !== null) {
-        const octave = Math.floor(n / 7);
-        const f = tune.root * 2 * Math.pow(2, octave + tune.scale[((n % 7) + 7) % 7] / 12);
-        lute(a, out, f, at, tune.beat * 3 + 0.8, tune.pluck);
-        if (step % 8 === 0) lute(a, out, f / 2, at + 0.02, 2.2, tune.pluck * 0.6);
-      }
-      at += tune.beat;
-      step++;
-    }
-  };
-  schedule();
-  const timer = window.setInterval(schedule, 200);
-  music = {
-    out,
-    stop: () => {
-      window.clearInterval(timer);
-      for (const o of drones) o.stop();
-      out.disconnect();
-      wet.disconnect();
-    },
-  };
-}
-
-export function stopMood(): void {
-  if (!music || !ctx) return;
-  const old = music;
-  music = undefined;
-  old.out.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
-  window.setTimeout(() => old.stop(), 3000);
-}
-
-/** Gezupfte Saite: Grundton mit rasch verklingenden Obertönen */
-function lute(a: AudioContext, out: AudioNode, freq: number, t: number, dur: number, gain: number): void {
-  for (const [mult, part, decay] of [[1, 1, 1], [2, 0.5, 0.6], [3, 0.28, 0.4], [4, 0.14, 0.25]]) {
-    const o = a.createOscillator();
-    const g = a.createGain();
-    o.type = mult === 1 ? "triangle" : "sine";
-    o.frequency.value = freq * mult;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(gain * part, t + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur * decay);
-    o.connect(g).connect(out);
-    o.start(t);
-    o.stop(t + dur * decay + 0.05);
-  }
 }

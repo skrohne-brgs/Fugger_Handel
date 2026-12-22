@@ -82,10 +82,14 @@ Was Fugger II ausgemacht hat, war die Atmosphäre aus Geschichte und Spielmechan
 - **Räume:** Haus, Schreibkammer und Hinterzimmer haben je ein festes Gemälde mit bewegtem Feuer, Kerzenlicht und Staub,
   dazu einen Satz, der zur Lage passt (Wiege im Haus, leere Truhe, drohender Prozess). Jede Stadt hat ein Hafenbild,
   bei Eis ein Winterbild. Mehrere Städte einer Region teilen sich ein Bild.
-- **Filme:** 25 kurze Sequenzen aus Gemälden mit Kamerafahrt, bewegtem Wasser und Feuer, Wetter, Geräuschen, Musik und Erzähltext.
+- **Filme:** 25 kurze Sequenzen aus Gemälden mit Kamerafahrt, bewegtem Wasser und Feuer, Wetter, Geräuschen, eigener Musik und Erzähltext.
   Die Spiellogik meldet Ereignisse nur (`src/engine/scenes.ts`), das Drehbuch steht in `src/ui/scenes.ts`.
   Alltägliches (Sturm, Eis, Gelage) wird nur beim ersten Mal gezeigt, höchstens drei Filme folgen aufeinander.
-- **Klang:** Meer, Hafen, Kaminfeuer, Regen, Sturm, Kirche und Saal sowie kurze Lautenweisen entstehen im Spiel selbst (WebAudio).
+- **Musik:** zwölf eigene Stücke im Stil der Zeit, gespielt mit aufgenommenen Instrumenten (Harfe, Laute, Blockflöte, Fidel, Schalmei,
+  Hackbrett, Orgel, Chor, Bläser, Trommeln). Das Titelthema „Ausfahrt“ kehrt verdüstert im Hinterzimmer und festlich in „Triumph“ wieder.
+  Karte: drei Stücke im Wechsel, von Dezember bis Februar ein karges Winterstück. Haus, Schreibkammer und Hinterzimmer haben eigene Musik,
+  ebenso jeder Film (Hochzeitstanz, Wiegenlied, Trauer, Gefahr, Triumph).
+- **Geräusche:** Meer, Hafen, Kaminfeuer, Regen, Sturm, Kirche und Saal entstehen im Spiel selbst (WebAudio). Musik und Geräusche sind getrennt regelbar.
 
 ## Technik
 

@@ -1,7 +1,8 @@
 // Drehbuch: Welche Bilder, Kamerafahrten und Worte zu welchem Ereignis gehören.
 import type { SceneId } from "../engine/scenes";
 import type { PictureId } from "./pictures";
-import type { Ambience, Mood } from "./sound";
+import type { Track } from "./music";
+import type { Ambience } from "./sound";
 import type { Camera } from "./stage";
 
 type Vars = Record<string, string>;
@@ -16,7 +17,7 @@ export interface Shot {
 
 export interface Scene {
   title: (v: Vars) => string;
-  mood: Mood;
+  music: Track;
   ambience: Ambience;
   shots: Shot[];
 }
@@ -26,7 +27,7 @@ const wide: Camera = [0.5, 0.5, 1.02];
 export const SCENES: Record<SceneId, Scene> = {
   erbe: {
     title: () => "Das Erbe des Oheims",
-    mood: "weit", ambience: "regen",
+    music: "ausfahrt", ambience: "regen",
     shots: [
       { pic: "brief", from: [0.42, 0.62, 1.7], to: [0.5, 0.5, 1.05], text: () => "Lübeck, im Jahre des Herrn 1370. In einer Regennacht bringt ein Bote den Brief mit dem roten Siegel." },
       { pic: "hafen-luebeck", from: [0.25, 0.45, 1.5], to: [0.62, 0.5, 1.12], text: (v) => `Der Oheim ist tot. Ein Kontor in der Mengstraße, tausend Mark Silber und eine alte Kogge – das alles gehört nun ${v.name}.` },
@@ -35,7 +36,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   stapellauf: {
     title: (v) => `„${v.schiff}“`,
-    mood: "festlich", ambience: "hafen",
+    music: "triumph", ambience: "hafen",
     shots: [
       { pic: "werft", from: [0.3, 0.45, 1.45], to: [0.55, 0.5, 1.05], text: (v) => `Auf der Werft in ${v.stadt} duftet es nach Eiche und Teer. Die Zimmerleute haben den Rumpf mit grünem Laub geschmückt.` },
       { pic: "ausfahrt", from: [0.62, 0.42, 1.5], to: [0.55, 0.5, 1.05], text: (v) => `Der Priester spricht den Segen, dann trägt das Wasser sie: Die ${v.typ} „${v.schiff}“ segelt unter deinem Zeichen.` },
@@ -43,7 +44,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   hochzeit: {
     title: (v) => `${v.name} & ${v.gatte}`,
-    mood: "festlich", ambience: "kirche",
+    music: "tanz", ambience: "kirche",
     shots: [
       { pic: "hochzeit", from: [0.5, 0.25, 1.5], to: [0.5, 0.62, 1.25], text: () => "Die Glocken von St. Marien rufen, und halb Lübeck drängt sich in die Bänke." },
       { pic: "hochzeit", from: [0.48, 0.68, 1.8], to: wide, text: (v) => `Vor dem Altar geben sich ${v.name} und ${v.gatte} aus dem Haus ${v.familie} das Jawort.` },
@@ -52,7 +53,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   geburt: {
     title: (v) => `${v.art} ist geboren`,
-    mood: "zart", ambience: "feuer",
+    music: "wiegenlied", ambience: "feuer",
     shots: [
       { pic: "wiege", from: [0.75, 0.5, 1.5], to: [0.45, 0.6, 1.3], text: () => "Lange brannte in dieser Nacht das Licht. Dann, gegen Morgen, ein erster Schrei." },
       { pic: "wiege", from: [0.4, 0.66, 1.6], to: wide, text: (v) => `Auf den Namen ${v.kind} wird das Kind getauft. Das Haus ${v.haus} hat eine Zukunft.` },
@@ -60,7 +61,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   trauer: {
     title: (v) => v.name,
-    mood: "trauer", ambience: "kirche",
+    music: "trauer", ambience: "kirche",
     shots: [
       { pic: "trauer", from: [0.6, 0.5, 1.5], to: [0.55, 0.5, 1.2], text: (v) => v.alter ? `${v.name} ist tot – nach ${v.alter} Jahren auf dieser Erde.` : `${v.name} ist tot. Im Haus ${v.haus} stehen die Webstühle und die Waagen still.` },
       { pic: "trauer", from: [0.3, 0.55, 1.35], to: wide, text: () => "Schweigend stehen die Freunde an der Bahre. Die Kerzen brennen herab, und draußen läuten die Glocken von St. Marien." },
@@ -68,7 +69,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   erbfolge: {
     title: (v) => `Die ${v.generation}. Generation`,
-    mood: "weit", ambience: "feuer",
+    music: "ausfahrt", ambience: "feuer",
     shots: [
       { pic: "kontobuch", from: [0.4, 0.55, 1.6], to: [0.55, 0.5, 1.1], text: (v) => `Das Kontobuch liegt noch aufgeschlagen, wie die letzte Hand es verließ. Nun greift ${v.name} zur Feder.` },
       { pic: "ausfahrt", from: [0.5, 0.45, 1.3], to: wide, text: (v) => `Menschen vergehen. Das Haus ${v.haus} aber segelt weiter.` },
@@ -76,7 +77,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   pest: {
     title: () => "Der Schwarze Tod",
-    mood: "duester", ambience: "wind",
+    music: "trauer", ambience: "wind",
     shots: [
       { pic: "pest", from: [0.4, 0.65, 1.6], to: [0.5, 0.55, 1.25], text: (v) => `In ${v.stadt} brennen die Kräuterfeuer. Man sagt, der Rauch halte die Seuche fern.` },
       { pic: "pest", from: [0.62, 0.6, 1.7], to: wide, text: () => "Die Läden sind verschlossen, die Gassen leer. Nur der Mönch mit der Laterne geht noch von Tür zu Tür." },
@@ -84,7 +85,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   brand: {
     title: (v) => `Feuer in ${v.stadt}`,
-    mood: "duester", ambience: "brand",
+    music: "gefahr", ambience: "brand",
     shots: [
       { pic: "brand", from: [0.75, 0.35, 1.7], to: [0.65, 0.4, 1.3], text: () => "„Füer! Füer!“ – Die Sturmglocke reißt die Stadt aus dem Schlaf." },
       { pic: "brand", from: [0.3, 0.6, 1.4], to: wide, text: (v) => `Eimer um Eimer wandert durch die Kette, doch ein ganzes Viertel von ${v.stadt} sinkt in Asche.` },
@@ -92,7 +93,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   sturmflut: {
     title: () => "Die Sturmflut",
-    mood: "duester", ambience: "sturm",
+    music: "gefahr", ambience: "sturm",
     shots: [
       { pic: "sturmflut", from: [0.25, 0.5, 1.5], to: [0.5, 0.5, 1.2], text: () => "Drei Tage drückt der Nordwest das Meer in die Mündung. In der Nacht steigt es über den Kai." },
       { pic: "sturmflut", from: [0.75, 0.45, 1.5], to: wide, text: (v) => `In ${v.stadt} treiben Fässer und Kisten durch die Gassen. Was das Wasser nicht holt, das verdirbt es.` },
@@ -100,7 +101,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   sturm: {
     title: () => "Schweres Wetter",
-    mood: "duester", ambience: "sturm",
+    music: "gefahr", ambience: "sturm",
     shots: [
       { pic: "sturm", from: [0.55, 0.4, 1.5], to: [0.5, 0.5, 1.12], text: (v) => `Wie ein Holzspan tanzt die „${v.schiff}“ auf den Seen. Der Schiffer lässt über Bord werfen, was nicht festgezurrt ist.` },
       { pic: "sturm", from: [0.75, 0.55, 1.6], to: [0.62, 0.5, 1.2], text: (v) => `Dann reißt der Himmel auf. Beschädigt, aber über Wasser, erreicht sie ${v.nach}.` },
@@ -108,7 +109,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   untergang: {
     title: (v) => `Das Ende der „${v.schiff}“`,
-    mood: "trauer", ambience: "sturm",
+    music: "trauer", ambience: "sturm",
     shots: [
       { pic: "sturm", from: [0.5, 0.45, 1.2], to: [0.5, 0.45, 1.7], text: (v) => `Zwischen ${v.von} und ${v.nach} hat die See die „${v.schiff}“ geholt.` },
       { pic: "trauer", from: [0.4, 0.5, 1.4], to: [0.55, 0.5, 1.1], text: () => "Kein Mann kehrt heim. In der Kirche der Schiffer brennt für jeden eine Kerze." },
@@ -116,7 +117,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   seeraeuber: {
     title: () => "Seeräuber!",
-    mood: "duester", ambience: "meer",
+    music: "gefahr", ambience: "meer",
     shots: [
       { pic: "seeraeuber", from: [0.78, 0.5, 1.7], to: [0.65, 0.5, 1.3], text: (v) => `Die „${v.schiff}“ ist auf dem Weg nach ${v.nach}, als sich im Nebel ein Licht bewegt.` },
       { pic: "seeraeuber", from: [0.3, 0.4, 1.6], to: wide, text: () => "Schwarze Segel, Enterhaken, Geschrei. Als der Morgen kommt, ist der Laderaum geplündert." },
@@ -124,7 +125,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   eis: {
     title: () => "Der Winter kommt",
-    mood: "zart", ambience: "wind",
+    music: "winter", ambience: "wind",
     shots: [
       { pic: "eis", from: [0.2, 0.55, 1.5], to: [0.55, 0.5, 1.15], text: (v) => `Über Nacht hat der Frost die See gefangen: ${v.orte}. Bis zum Frühjahr kommt hier kein Schiff hinein und keines heraus.` },
       { pic: "eis", from: [0.72, 0.55, 1.45], to: wide, text: () => "Die Schiffer sitzen am Ofen und erzählen. Der kluge Kaufmann rechnet – und wartet auf das Tauwetter." },
@@ -132,7 +133,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   "gericht-frei": {
     title: () => "Freigesprochen",
-    mood: "weit", ambience: "saal",
+    music: "abendhafen", ambience: "saal",
     shots: [
       { pic: "gericht", from: [0.42, 0.75, 1.8], to: [0.5, 0.6, 1.3], text: (v) => `Im Rathaus wird verhandelt: „${v.klage}“. Auf dem Schemel vor den Schöffen sitzt ${v.name}.` },
       { pic: "gericht", from: [0.62, 0.4, 1.6], to: wide, text: () => "Die Herren stecken die Köpfe zusammen. Dann nickt der Älteste: Nichts ist bewiesen." },
@@ -140,7 +141,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   "gericht-schuldig": {
     title: () => "Schuldig!",
-    mood: "duester", ambience: "saal",
+    music: "gefahr", ambience: "saal",
     shots: [
       { pic: "gericht", from: [0.42, 0.75, 1.8], to: [0.5, 0.6, 1.3], text: (v) => `Im Rathaus wird verhandelt: „${v.klage}“. Auf dem Schemel vor den Schöffen sitzt ${v.name}.` },
       { pic: "gericht", from: wide, to: [0.6, 0.42, 1.8], text: (v) => `„Schuldig!“ Der Stab bricht. ${v.busse} Mark Buße – und am Abend weiß es die ganze Stadt.` },
@@ -148,7 +149,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   wahl: {
     title: (v) => v.titel,
-    mood: "festlich", ambience: "saal",
+    music: "triumph", ambience: "saal",
     shots: [
       { pic: "rat", from: [0.25, 0.55, 1.5], to: [0.5, 0.5, 1.2], text: () => "Hinter verschlossenen Türen zählt der Rat die Stimmen. Lange dauert es, bis der Bote gerufen wird." },
       { pic: "rat", from: [0.85, 0.6, 1.8], to: wide, text: (v) => `Die Tür geht auf, die Herren erheben sich: ${v.name} ist gewählt!` },
@@ -156,14 +157,14 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   "wahl-verloren": {
     title: () => "Verlorene Wahl",
-    mood: "trauer", ambience: "saal",
+    music: "winter", ambience: "saal",
     shots: [
       { pic: "rat", from: wide, to: [0.25, 0.55, 1.5], text: (v) => `${v.amt}: Die Stimmen sind gezählt – und gehen an ${v.gegner}. Die Tür zum Saal bleibt für dich geschlossen. Noch.` },
     ],
   },
   hansetag: {
     title: () => "Das Haupt der Hanse",
-    mood: "festlich", ambience: "saal",
+    music: "triumph", ambience: "saal",
     shots: [
       { pic: "hafen-luebeck", from: [0.7, 0.4, 1.4], to: [0.4, 0.45, 1.15], text: () => "Aus Köln und Danzig, aus Riga und Brügge sind sie gekommen. Nie lagen so viele Schiffe in der Trave." },
       { pic: "hansetag", from: [0.2, 0.55, 1.6], to: [0.75, 0.55, 1.5], text: (v) => `Als der Name ${v.haus} fällt, verstummt der Saal.` },
@@ -172,21 +173,21 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   gelage: {
     title: (v) => `Ein Fest im Haus ${v.haus}`,
-    mood: "festlich", ambience: "feuer",
+    music: "tanz", ambience: "feuer",
     shots: [
       { pic: "gelage", from: [0.2, 0.65, 1.6], to: [0.65, 0.5, 1.1], text: () => "Wildbret und Rheinwein, Kerzen aus Rigaer Wachs. Der Spielmann stimmt die Laute, und die ersten Gäste klopfen an die Tür." },
     ],
   },
   zirkel: {
     title: (v) => v.gesellschaft,
-    mood: "festlich", ambience: "saal",
+    music: "triumph", ambience: "saal",
     shots: [
       { pic: "rat", from: [0.85, 0.6, 1.7], to: [0.55, 0.5, 1.08], text: (v) => `Ein Eid, ein Trunk aus dem silbernen Becher: ${v.name} gehört nun zur ${v.gesellschaft}. Hier werden die Geschäfte gemacht, bevor sie auf den Markt kommen.` },
     ],
   },
   kaiser: {
     title: () => "Der Kaiser in Lübeck",
-    mood: "festlich", ambience: "menge",
+    music: "triumph", ambience: "menge",
     shots: [
       { pic: "kaiser", from: [0.5, 0.2, 1.5], to: [0.5, 0.6, 1.3], text: () => "Oktober 1375. Unter goldenem Baldachin reitet Kaiser Karl IV. durch das Burgtor ein." },
       { pic: "kaiser", from: [0.5, 0.6, 1.7], to: wide, text: (v) => v.rat ? `„Ihr Herren von Lübeck“, sagt der Kaiser – und reicht auch ${v.name} die Hand.` : "„Ihr Herren“ nennt er die Ratsleute – ein Wort, das sonst nur Fürsten gebührt. Du stehst in der Menge und merkst es dir." },
@@ -194,7 +195,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   knochenhauer: {
     title: () => "Der Aufstand der Knochenhauer",
-    mood: "duester", ambience: "menge",
+    music: "gefahr", ambience: "menge",
     shots: [
       { pic: "aufruhr", from: [0.3, 0.6, 1.5], to: wide, text: () => "Lübeck, September 1384. Die Handwerker haben genug von den Herren im Rat. Unter den Zunftfahnen sammeln sich Laternen auf dem Markt." },
       { pic: "gericht", from: [0.6, 0.4, 1.5], to: [0.5, 0.5, 1.1], text: () => "Doch die Verschwörung wird verraten. Das Urteil des Rates ist hart, und auf dem Markt wird es still." },
@@ -202,7 +203,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   vitalienbrueder: {
     title: () => "Gottes Freunde, aller Welt Feind",
-    mood: "duester", ambience: "meer",
+    music: "gefahr", ambience: "meer",
     shots: [
       { pic: "hafen-stockholm", from: [0.6, 0.45, 1.4], to: [0.45, 0.5, 1.1], text: () => "Königin Margarethe belagert Stockholm. Wer der Stadt Brot bringt, dem erlaubt Mecklenburg den Raub auf See." },
       { pic: "seeraeuber", from: [0.35, 0.45, 1.6], to: wide, text: () => "Man nennt sie Vitalienbrüder. Von nun an ist kein Kauffahrer auf der Ostsee mehr sicher." },
@@ -210,7 +211,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   stoertebeker: {
     title: () => "Störtebekers Ende",
-    mood: "duester", ambience: "wind",
+    music: "gefahr", ambience: "wind",
     shots: [
       { pic: "seeraeuber", from: [0.5, 0.5, 1.1], to: [0.35, 0.45, 1.6], text: () => "Jahrelang war sein Name der Schrecken der Meere: Klaus Störtebeker." },
       { pic: "hafen-elbe", from: [0.6, 0.45, 1.4], to: wide, text: () => "Oktober 1401. Auf dem Grasbrook vor Hamburg endet seine Fahrt. Die Kaufleute atmen auf – und erzählen sich doch noch lange von ihm." },
@@ -218,7 +219,7 @@ export const SCENES: Record<SceneId, Scene> = {
   },
   bankrott: {
     title: (v) => `Das Ende des Hauses ${v.haus}`,
-    mood: "trauer", ambience: "wind",
+    music: "trauer", ambience: "wind",
     shots: [
       { pic: "bankrott", from: [0.85, 0.6, 1.6], to: [0.5, 0.55, 1.2], text: () => "Am Morgen kommen die Büttel. Sie tragen hinaus, was sich tragen lässt, und siegeln die Tür." },
       { pic: "bankrott", from: [0.15, 0.4, 1.5], to: wide, text: () => "Die Truhe ist leer, die Kerze verlischt. In der Mengstraße spricht bald niemand mehr davon." },

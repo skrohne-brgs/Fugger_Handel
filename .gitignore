@@ -3,3 +3,6 @@ dist/
 release/
 *.log
 .DS_Store
+scripts/musik/klaenge
+scripts/musik/ausgabe/
+__pycache__/

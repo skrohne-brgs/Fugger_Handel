@@ -2,7 +2,8 @@
 import { formatDate } from "../engine/calendar";
 import type { SceneCue } from "../engine/scenes";
 import { SCENES, shotSeconds } from "./scenes";
-import { playMood, setAmbience, stopMood, type Ambience } from "./sound";
+import { setMusic } from "./music";
+import { setAmbience, type Ambience } from "./sound";
 import { preload, Stage } from "./stage";
 
 const KEY = "kogge-und-kontor.film";
@@ -107,7 +108,7 @@ export class Cinema {
       title.querySelector("h2")!.textContent = scene.title(cue.vars);
       title.querySelector("p")!.textContent = formatDate(cue.day);
       setAmbience(scene.ambience);
-      playMood(scene.mood);
+      setMusic([scene.music], true);
       for (const [i, shot] of scene.shots.entries()) {
         const words = shot.text(cue.vars);
         const seconds = shotSeconds(words) + (i === 0 ? 1.5 : 0);
@@ -124,7 +125,6 @@ export class Cinema {
         await new Promise((r) => window.setTimeout(r, this.skipped ? 150 : 600));
         if (this.skipped) break;
       }
-      stopMood();
     }
     this.stage.destroy();
     this.stage = undefined;

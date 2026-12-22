@@ -3,6 +3,7 @@ import { CITY_BY_ID, type CityId } from "../engine/data";
 import { isFrozen } from "../engine/game";
 import type { GameState } from "../engine/state";
 import { cityPicture, type PictureId } from "./pictures";
+import type { Track } from "./music";
 import type { Ambience } from "./sound";
 
 export interface Room {
@@ -10,6 +11,8 @@ export interface Room {
   title: string;
   line: string;
   ambience: Ambience;
+  /** eigenes Stück des Raums; ohne Angabe läuft die Musik der Karte weiter */
+  music?: Track;
 }
 
 /** wechselt wöchentlich, bleibt aber innerhalb der Woche gleich */
@@ -27,7 +30,7 @@ export function houseRoom(s: GameState): Room {
       : p.spouse
         ? [`${p.spouse.name} hat Brot und Äpfel auftragen lassen. Einen Abend lang ruhen die Geschäfte.`, `Am langen Tisch erzählt ${p.spouse.name}, was man in der Stadt so redet.`, "Das Feuer brennt, die Zinnkrüge glänzen. Es ist gut, ein Haus zu haben."]
         : ["Der Tisch ist für viele gemacht. Noch sitzt du allein daran.", "Die alte Wiege des Oheims steht leer neben dem Kamin.", "Vom Wandteppich blickt das Wappen des Hauses auf dich herab."];
-  return { picture: infant ? "wiege" : "haus", title: `Haus ${p.familyName} in der Mengstraße`, line: weekly(s, lines), ambience: "feuer" };
+  return { picture: infant ? "wiege" : "haus", title: `Haus ${p.familyName} in der Mengstraße`, line: weekly(s, lines), ambience: "feuer", music: infant ? "wiegenlied" : "haus" };
 }
 
 export function ledgerRoom(s: GameState): Room {
@@ -36,14 +39,14 @@ export function ledgerRoom(s: GameState): Room {
     : s.loans.length
       ? ["Unter dem Siegelwachs liegt der Schuldschein. Er mahnt dich jeden Abend.", "Die Waage schwankt – so wie dein Schuldbuch."]
       : ["Soll links, Haben rechts – so hat es der Oheim gehalten.", "Die Feder kratzt, die Münzen klirren leise in der Waagschale.", "Eine Kerze lang hast du Zeit, dann wird das Buch geschlossen."];
-  return { picture: "kontobuch", title: "Die Schreibkammer", line: weekly(s, lines), ambience: "feuer" };
+  return { picture: "kontobuch", title: "Die Schreibkammer", line: weekly(s, lines), ambience: "feuer", music: "kontobuch" };
 }
 
 export function backRoom(s: GameState): Room {
   const lines = s.trials.length
     ? ["„Man redet über dich“, sagt der Wirt und wischt den Tisch, der schon sauber ist.", "Einer der Schöffen, heißt es, trinke gern Rheinwein. Und zahle ungern."]
     : ["Eine Kerze, zwei Krüge und ein versiegelter Brief. Hier fragt niemand nach deinem Namen.", "Der Stuhl gegenüber ist noch warm. Man hat dich erwartet.", "Durch das kleine Fenster siehst du die Masten im Mondlicht. Hier drinnen sieht dich keiner.", "„Setz dich“, murmelt eine Stimme. „Und sprich leise.“"];
-  return { picture: "hinterzimmer", title: "Im Hinterzimmer der Schenke", line: weekly(s, lines), ambience: "saal" };
+  return { picture: "hinterzimmer", title: "Im Hinterzimmer der Schenke", line: weekly(s, lines), ambience: "saal", music: "hinterzimmer" };
 }
 
 export function cityRoom(s: GameState, city: CityId): Room {

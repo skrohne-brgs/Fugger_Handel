@@ -1,5 +1,5 @@
 // Oberfläche: zeichnet den Spielzustand und leitet Klicks an die Spiellogik weiter.
-import { formatDate, isWinterSeason, seasonName } from "../engine/calendar";
+import { formatDate, isWinterSeason, monthOf, seasonName } from "../engine/calendar";
 import { SHIP_TYPES, type CityId, type GoodId, type ShipTypeId } from "../engine/data";
 import { propose, sendGift } from "../engine/family";
 import { loanOffers, repayLoan, takeLoan } from "../engine/finance";
@@ -24,9 +24,11 @@ import { ledgerHtml, weeklyCosts } from "./ledger";
 import { baseMapSvg, compassSvg, dynamicLayerSvg, MapView } from "./map";
 import { pictureUrl, type PictureId } from "./pictures";
 import { backRoom, cityRoom, houseRoom, ledgerRoom, type Room } from "./room";
+import { mapScore, setMusic, type Track } from "./music";
 import { SCENES } from "./scenes";
-import { isMuted, play, setAmbience, toggleMute } from "./sound";
+import { changeVolume, play, setAmbience, toggleMute } from "./sound";
 import { Stage } from "./stage";
+import { isMuted, musicVolume, noiseVolume } from "./volume";
 import { HELP_HTML, testamentHtml, victoryHtml } from "./story";
 import { escapeHtml, mark } from "./util";
 
@@ -42,7 +44,7 @@ interface UiState extends HarborUi {
   tab: Tab;
   /** Tag, bis zu dem die Chronik als gelesen gilt */
   seenDay: number;
-  modal?: "intro" | "help" | "buyship" | "rename" | "newgame" | "gameover" | "victory" | "sellship" | "album";
+  modal?: "intro" | "help" | "buyship" | "rename" | "newgame" | "gameover" | "victory" | "sellship" | "album" | "sound";
   buyShipType?: ShipTypeId;
   pendingShipId?: number;
 }
@@ -189,7 +191,18 @@ export class App {
           .catch(() => undefined);
       } else this.stage.start();
     } else this.stage.stop();
-    if (!this.cinema.playing) setAmbience(!this.state ? "stille" : room?.ambience ?? "meer");
+    if (this.cinema.playing) return;
+    setAmbience(!this.state ? "stille" : room?.ambience ?? "meer");
+    setMusic(this.score(room));
+  }
+
+  /** Welche Musik passt zu Ort, Jahreszeit und Lage? */
+  private score(room?: Room): Track[] {
+    const s = this.state;
+    if (!s) return ["ausfahrt"];
+    if (this.ui.modal === "victory") return ["triumph"];
+    if (this.ui.modal === "gameover") return ["trauer"];
+    return room?.music ? [room.music] : mapScore(monthOf(s.day));
   }
 
   private renderMap(): void {
@@ -212,7 +225,7 @@ export class App {
       <div class="stat rep"><span class="label">Ansehen</span><span class="value">${Math.round(s.player.reputation)}</span></div>
       <div class="stat wages" title="Heuer, Sold, Löhne und Zinsen"><span class="label">Kosten / Woche</span><span class="value">${mark(costs)}</span></div>
       <div class="spacer"></div>
-      <button class="ghost icon" data-action="sound" title="${isMuted() ? "Ton einschalten" : "Ton ausschalten"}" aria-label="${isMuted() ? "Ton einschalten" : "Ton ausschalten"}">${isMuted() ? "🔇" : "🔔"}</button>
+      <button class="ghost icon" data-action="sound" title="Musik und Geräusche (M: Ton an/aus)" aria-label="Musik und Geräusche einstellen">${isMuted() ? "🔇" : "🔔"}</button>
       <button class="ghost" data-action="help" title="Wie man Handel treibt">Hilfe</button>
       <button class="ghost" data-action="newgame-ask">Neues Spiel</button>
       <button class="primary end-week" data-action="end-week" title="Leertaste" ${s.gameOver ? "disabled" : ""}>Woche beenden</button>`;
@@ -276,6 +289,12 @@ export class App {
         </div>`;
     } else if (m === "help") {
       inner = `<div class="dialog wide">${HELP_HTML}${this.filmSwitchHtml()}<div class="actions"><button class="primary" data-action="close" autofocus>Verstanden</button></div></div>`;
+    } else if (m === "sound") {
+      const slider = (id: string, label: string, v: number) =>
+        `<label class="slider"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${Math.round(v * 100)}" data-volume="${id}" ${isMuted() ? "disabled" : ""} /><output>${Math.round(v * 100)} %</output></label>`;
+      inner = `<div class="dialog"><h3>Musik und Geräusche</h3>
+        ${slider("musik", "Musik", musicVolume())}${slider("geraeusche", "Geräusche", noiseVolume())}
+        <div class="actions"><button data-action="mute">${isMuted() ? "Ton einschalten" : "Ton ausschalten"}</button><button class="primary" data-action="close" autofocus>Schließen</button></div></div>`;
     } else if (m === "album" && s) {
       const cards = (s.album ?? []).map((c, i) => ({ c, i, scene: SCENES[c.id] })).filter((x) => x.scene).reverse()
         .map(({ c, i, scene }) => `<button class="memory" data-action="replay" data-index="${i}"><img src="${pictureUrl(scene.shots[scene.shots.length - 1].pic)}" alt="" loading="lazy" decoding="async" /><b>${escapeHtml(scene.title(c.vars))}</b><small>${formatDate(c.day)}</small></button>`);
@@ -350,7 +369,6 @@ export class App {
       s.flags.push("sieg-gefeiert");
       this.ui.modal = "victory";
       this.persistence.save(s);
-      play("fanfare");
     }
     this.render();
   }
@@ -379,6 +397,10 @@ export class App {
     if (e.key === " " && this.state && !this.state.gameOver) {
       e.preventDefault();
       this.doEndWeek();
+    }
+    if (e.key.toLowerCase() === "m" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      toggleMute();
+      this.render();
     }
     const n = Number(e.key);
     if (n >= 1 && n <= TABS.length && this.state) {
@@ -412,6 +434,9 @@ export class App {
 
     switch (a) {
       case "sound":
+        this.ui.modal = "sound";
+        return this.render();
+      case "mute":
         toggleMute();
         if (!isMuted()) play("bell");
         return this.render();
@@ -595,9 +620,15 @@ export class App {
       body.innerHTML = testamentHtml(String(data.get("family") ?? ""), String(data.get("gender") ?? "m") === "f" ? "f" : "m");
     };
     this.root.addEventListener("input", (e) => {
-      if ((e.target as HTMLElement).closest("[data-form=intro]")) refresh();
+      const t = e.target as HTMLElement;
+      if (t.closest("[data-form=intro]")) refresh();
+      if (t instanceof HTMLInputElement && t.dataset.volume) {
+        changeVolume(t.dataset.volume as "musik" | "geraeusche", Number(t.value) / 100);
+        t.nextElementSibling!.textContent = `${t.value} %`;
+      }
     });
     this.root.addEventListener("change", (e) => {
+      if ((e.target as HTMLElement).dataset.volume === "geraeusche") play("bell");
       if ((e.target as HTMLElement).closest("[data-form=intro]")) refresh();
     });
   }

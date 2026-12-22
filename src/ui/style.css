@@ -430,6 +430,8 @@ button.danger { background: linear-gradient(#ad3a2e, #5a140f); }
   .tab { font-size: 0.88rem; }
   .layout { grid-template-columns: minmax(0, 1fr) 460px; }
   .house, .stat.goal { display: none; }
+  .market-table th, .market-table td { padding: 3px 2px; letter-spacing: 0; }
+  .market-table .trade { padding: 1px 3px; min-width: 25px; font-size: 0.78rem; }
 }
 @media (max-width: 1180px) {
   .layout { grid-template-columns: minmax(0, 1fr) 430px; }
@@ -610,3 +612,8 @@ button.danger { background: linear-gradient(#ad3a2e, #5a140f); }
   .letter-body p { margin: 5px 0; }
   .intro-form { margin-top: 10px; }
 }
+
+/* Lautstärken */
+.dialog .slider { display: grid; grid-template-columns: 6.5em 1fr 3.6em; align-items: center; gap: 12px; margin: 12px 0; font-size: 1.02rem; }
+.dialog .slider input { accent-color: var(--red-dark); width: 100%; }
+.dialog .slider output { text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }

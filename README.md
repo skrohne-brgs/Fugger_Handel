@@ -50,7 +50,7 @@ npm run dist:mac   # Ergebnis in release/
 - **Filme:** Große Ereignisse (Hochzeit, Geburt, Wahl, Pest, Schiffbruch …) werden als kurze Sequenzen erzählt. Klick oder
   **Leertaste** blättert weiter, **Esc** überspringt. Unter „Erinnerungen“ in der Chronik lassen sie sich erneut ansehen,
   dort und in der Hilfe auch ausschalten.
-- **Ton:** Die Glocke oben schaltet Klänge, Musik und Geräusche ein und aus.
+- **Ton:** Die Glocke oben öffnet die Regler für Musik und Geräusche. **M** schaltet den Ton ganz aus und wieder ein.
 
 ## Entwicklung
 
@@ -62,4 +62,6 @@ npm run map        # Küstenlinien neu erzeugen (src/ui/mapData.ts)
 
 Küstenlinien: [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei).
 Gemälde (`src/assets/bilder`): für dieses Spiel mit der Bild-KI von Canva erzeugt.
+Musik (`src/assets/musik`): eigene Stücke, erzeugt mit [scripts/musik](scripts/musik/README.md). Instrumente aus der Klangsammlung
+„MS Basic“ / MuseScore General (Frank Wen, Michael Cowgill, S. Christian Collins u. a., MIT-Lizenz, siehe `src/assets/musik/LIZENZ-Klangsammlung.txt`).
 Schriften: EB Garamond, IM Fell English, UnifrakturMaguntia (SIL Open Font License).

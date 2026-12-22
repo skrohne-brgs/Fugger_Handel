@@ -60,6 +60,7 @@ export const HELP_HTML = `
     <li><b>Hinterzimmer:</b> Gerichtsverfahren, Stimmenkauf und Ränke gegen die Rivalen. Wer erwischt wird, landet vor Gericht.</li>
     <li><b>Gefahren:</b> Winterstürme und Eis, Seeräuber (Bewaffnete helfen), Seuchen, Fehden und Sperren. Gerät die Kasse zu tief ins Minus, droht der Bankrott.</li>
     <li><b>Ansehen:</b> Ein Klick auf das Bild einer Stadt zeigt ihren Hafen in groß. Große Ereignisse werden als kurze Filme erzählt – nachzusehen unter „Erinnerungen“ in der Chronik.</li>
-    <li><b>Tasten:</b> Leertaste = Woche beenden (im Film: weiter) · 1–4 = Reiter wechseln · Esc = Dialog schließen, Film überspringen, zurück zur Karte.</li>
+    <li><b>Tasten:</b> Leertaste = Woche beenden (im Film: weiter) · M = Ton an/aus · 1–4 = Reiter wechseln · Esc = Dialog schließen, Film überspringen, zurück zur Karte.</li>
   </ul>
+  <p class="muted">Musik: eigene Stücke, gespielt mit der Klangsammlung MuseScore General (F. Wen, M. Cowgill, S. C. Collins u. a., MIT-Lizenz). Gemälde: mit der Bild-KI von Canva erzeugt.</p>
 `;
