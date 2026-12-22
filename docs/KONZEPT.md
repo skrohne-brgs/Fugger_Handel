@@ -77,7 +77,19 @@ Was Fugger II ausgemacht hat, war die Atmosphäre aus Geschichte und Spielmechan
 - **Abstimmung:** Mit simulierten Spielern über 15–30 Jahre geprüft, dass ein sorgfältiger Händler wachsen kann und
   die Rivalen dennoch ernsthafte Konkurrenz bleiben.
 
+## Atmosphäre: Räume und Filme (umgesetzt)
+
+- **Räume:** Haus, Schreibkammer und Hinterzimmer haben je ein festes Gemälde mit bewegtem Feuer, Kerzenlicht und Staub,
+  dazu einen Satz, der zur Lage passt (Wiege im Haus, leere Truhe, drohender Prozess). Jede Stadt hat ein Hafenbild,
+  bei Eis ein Winterbild. Mehrere Städte einer Region teilen sich ein Bild.
+- **Filme:** 25 kurze Sequenzen aus Gemälden mit Kamerafahrt, bewegtem Wasser und Feuer, Wetter, Geräuschen, Musik und Erzähltext.
+  Die Spiellogik meldet Ereignisse nur (`src/engine/scenes.ts`), das Drehbuch steht in `src/ui/scenes.ts`.
+  Alltägliches (Sturm, Eis, Gelage) wird nur beim ersten Mal gezeigt, höchstens drei Filme folgen aufeinander.
+- **Klang:** Meer, Hafen, Kaminfeuer, Regen, Sturm, Kirche und Saal sowie kurze Lautenweisen entstehen im Spiel selbst (WebAudio).
+
 ## Technik
+
+- Bühne (`src/ui/stage.ts`): WebGL-Shader belebt die Gemälde; ohne WebGL bleibt das Standbild mit Kamerafahrt.
 
 - TypeScript. Die Spiellogik (`src/engine`) ist strikt von der Oberfläche (`src/ui`) getrennt und mit Vitest getestet.
 - Karte: Küstenlinien aus Natural Earth (gemeinfrei), vorab in einen SVG-Pfad umgerechnet (`npm run map`).

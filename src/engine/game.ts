@@ -1,6 +1,7 @@
 // Spielablauf: neues Spiel, Handel, Schiffe und der Wochenwechsel.
 // Die Teilbereiche (Betriebe, Finanzen, Politik, Familie, Ränke, Ereignisse, Rivalen)
 // liegen in eigenen Modulen; hier werden sie zusammengeführt.
+import { cue } from "./scenes";
 import { dateOf, dayNumberOf, formatDate, isWinterSeason, monthOf } from "./calendar";
 import { FIXED_DAYS, MONTH_FLAVOR, RUMOR_SOURCES, SHIP_NAMES } from "./chronicle";
 import { CITIES, CITY_BY_ID, GOODS, GOOD_BY_ID, SHIP_TYPES, type CityId, type GoodId, type ShipTypeId } from "./data";
@@ -71,6 +72,7 @@ export function newGame(firstName: string, familyName: string, seed = Date.now()
   observe(state, HOME_CITY);
   state.stats.startWorth = netWorth(state);
 
+  cue(state, "erbe", { name: `${firstName} ${familyName}`, haus: familyName });
   log(state, "story", `${firstName} ${familyName} tritt das Erbe des Oheims an: das Kontor in der Mengstraße, die alte Kogge „Sünte Marie“ mit zehn Last Lüneburger Salz an Bord und 1000 Mark Silber.`);
   log(state, "chronicle", "Der Krieg mit dem Dänenkönig ist so gut wie vorüber. In Stralsund verhandeln die Ratssendboten der Städte über den Frieden.");
   log(state, "politics", `In Lübeck haben die Häuser ${state.rivals.map((r) => r.family).join(", ")} das Sagen unter den jungen Kaufleuten. Sie werden dir nichts schenken.`);
@@ -298,6 +300,7 @@ export function buyShip(state: GameState, city: CityId, type: ShipTypeId, name?:
     id: nextId(state), name: shipName, type, cargo: {}, cost: {}, condition: 100, guards: 0,
     location: { kind: "port", city },
   });
+  cue(state, "stapellauf", { schiff: shipName, typ: t.name, stadt: c.name });
   log(state, "story", `Auf der Werft in ${c.name} wird die ${t.name} „${shipName}“ für ${t.price} Mark erworben und auf ihren Namen getauft.`);
   return ok(`Die ${t.name} „${shipName}“ gehört nun dir.`);
 }
@@ -360,6 +363,7 @@ function arrive(state: GameState, ship: Ship): void {
     ship.condition = Math.max(0, ship.condition - damage);
     if (ship.condition <= 0) {
       state.ships = state.ships.filter((s) => s.id !== ship.id);
+      cue(state, "untergang", { schiff: ship.name, von: CITY_BY_ID[from].name, nach: CITY_BY_ID[to].name });
       log(state, "warning", `Schreckliche Kunde: Die „${ship.name}“ ist auf der Fahrt von ${CITY_BY_ID[from].name} nach ${CITY_BY_ID[to].name} im Sturm gesunken – mit Mann und Ladung.`);
       return;
     }
@@ -373,6 +377,7 @@ function arrive(state: GameState, ship: Ship): void {
       lost.push(`${loss} Last ${g.name}`);
     }
     const lostText = lost.length ? ` Über Bord gegangen: ${lost.join(", ")}.` : "";
+    cue(state, "sturm", { schiff: ship.name, nach: CITY_BY_ID[to].name }, true);
     log(state, "warning", `Die „${ship.name}“ geriet in schweres Wetter und erreicht ${CITY_BY_ID[to].name} beschädigt (Zustand ${ship.condition}).${lostText}`);
   } else {
     log(state, "voyage", `Die „${ship.name}“ hat in ${CITY_BY_ID[to].name} festgemacht.`);
@@ -396,6 +401,7 @@ function processDay(state: GameState): void {
     const prev = ((d.month + 10) % 12) + 1;
     const freezing = CITIES.filter((c) => c.iceMonths?.includes(d.month) && !c.iceMonths.includes(prev));
     const thawing = CITIES.filter((c) => c.iceMonths?.includes(prev) && !c.iceMonths.includes(d.month));
+    if (freezing.length) cue(state, "eis", { orte: freezing.map((c) => c.name).join(", ") }, true);
     if (freezing.length) log(state, "warning", `Das Eis schließt die Häfen von ${freezing.map((c) => c.name).join(", ")}.`);
     if (thawing.length) log(state, "news", `Das Eis ist gebrochen: ${thawing.map((c) => c.name).join(", ")} ${thawing.length > 1 ? "sind" : "ist"} wieder zu erreichen.`);
   }
@@ -479,11 +485,13 @@ export function endWeek(state: GameState): Result {
   if (state.player.money < 0 && !state.gameOver) {
     log(state, "warning", `Die Kasse ist leer (${state.player.money} Mark). Löhne und Heuer bleiben unbezahlt – Gläubiger werden unruhig, das Ansehen leidet.`);
     if (state.player.money < -1000) {
+      cue(state, "bankrott", { haus: state.player.familyName });
       state.gameOver = "Bankrott. Die Gläubiger lassen das Kontor versiegeln, die Schiffe werden versteigert.";
       log(state, "warning", state.gameOver);
     }
   }
   if (!state.gameOver && state.ships.length === 0 && state.player.money < SHIP_TYPES.schnigge.price) {
+    cue(state, "bankrott", { haus: state.player.familyName });
     state.gameOver = "Ohne Schiff und ohne Silber ist der Handel am Ende. Das Haus muss aufgegeben werden.";
     log(state, "warning", state.gameOver);
   }

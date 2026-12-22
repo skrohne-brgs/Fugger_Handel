@@ -1,4 +1,5 @@
 // Phase 5: Familie – Alter, Brautwerbung, Kinder, Tod und Erbfolge.
+import { cue } from "./scenes";
 import { formatDate } from "./calendar";
 import { CITIES, CITY_BY_ID } from "./data";
 import { nextRandom, pick, randInt } from "./rng";
@@ -87,6 +88,7 @@ export function propose(state: GameState, suitorId: number): Result {
   p.spouse = { name: s.name, gender: s.gender, birthDay: s.birthDay };
   changeReputation(state, 4 + s.prestige / 8);
   state.suitors = [];
+  cue(state, "hochzeit", { name: p.firstName, gatte: s.name, haus: p.familyName, familie: s.family });
   log(state, "family", `Hochzeit! ${p.firstName} ${p.familyName} und ${suitorLabel(s)} geben sich in St. Marien das Jawort. Die Mitgift beträgt ${s.dowry} Mark, das Fest kostet ${cost} Mark.`);
   return ok(`Verheiratet mit ${s.name} – Mitgift ${s.dowry} Mark.`);
 }
@@ -115,6 +117,7 @@ export function weeklyFamily(state: GameState): void {
         const gender: Gender = nextRandom(state) < 0.5 ? "m" : "f";
         const child: Person = { name: randomName(state, gender), gender, birthDay: state.day };
         p.children.push(child);
+        cue(state, "geburt", { kind: child.name, art: gender === "m" ? "Ein Sohn" : "Eine Tochter", haus: p.familyName });
         log(state, "family", `Freudige Kunde: ${gender === "m" ? "Ein Sohn" : "Eine Tochter"} ist geboren! Das Kind wird auf den Namen ${child.name} getauft.`);
         if (nextRandom(state) < 0.02) {
           log(state, "family", `Doch die Geburt war schwer – ${p.gender === "f" ? p.firstName : p.spouse.name} erholt sich nicht mehr und stirbt im Kindbett.`);
@@ -137,6 +140,7 @@ export function weeklyFamily(state: GameState): void {
   }
   // Tod des Ehepartners
   if (p.spouse && nextRandom(state) < (annualDeath(ageOf(state, p.spouse.birthDay)) * plague) / 52) {
+    cue(state, "trauer", { name: p.spouse.name, haus: p.familyName });
     log(state, "family", `${p.spouse.name}, ${p.spouse.gender === "f" ? "die Ehefrau" : "der Ehemann"} von ${p.firstName}, ist ${plague > 1 ? "an der Pest" : "nach kurzer Krankheit"} gestorben.`);
     p.spouse = undefined;
     if (!state.suitors.length) generateSuitors(state);
@@ -152,6 +156,7 @@ export function weeklyFamily(state: GameState): void {
 export function die(state: GameState, cause: string): void {
   const p = state.player;
   const age = ageOf(state, p.birthDay);
+  cue(state, "trauer", { name: `${p.firstName} ${p.familyName}`, haus: p.familyName, alter: String(age) });
   log(state, "story", `${p.firstName} ${p.familyName} ist am ${formatDate(state.day)} ${cause} verstorben, im Alter von ${age} Jahren. Die Glocken von St. Marien läuten.`);
   const heirs = [...p.children].sort((a, b) => a.birthDay - b.birthDay);
   const heir = heirs[0];
@@ -204,4 +209,5 @@ function succeed(state: GameState, heir: Person, keepReputation: number): void {
   p.rankSince = state.day;
   p.candidacy = undefined;
   p.votesBought = 0;
+  cue(state, "erbfolge", { name: heir.name, haus: p.familyName, generation: String(p.generation) });
 }

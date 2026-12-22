@@ -1,4 +1,5 @@
 // Phase 4: Ansehen, Stand, Wahlen, Ämter – der Weg zum Sprecher des Hansetags.
+import { cue } from "./scenes";
 import { dateOf, dayNumberOf, formatDate } from "./calendar";
 import { netWorth } from "./finance";
 import { openTrial } from "./intrigue";
@@ -58,6 +59,7 @@ export function joinSociety(state: GameState, level: number): Result {
   state.player.rank = level;
   state.player.rankSince = state.day;
   changeReputation(state, 5);
+  cue(state, "zirkel", { gesellschaft: m.name, name: state.player.firstName });
   log(state, "politics", `${state.player.firstName} ${state.player.familyName} wird feierlich in die ${m.name} aufgenommen.`);
   return ok(`Aufgenommen in die ${m.name}.`);
 }
@@ -98,6 +100,7 @@ export function holdFeast(state: GameState): Result {
   book(state, "gesellschaft", -cost);
   state.player.lastFeastDay = state.day;
   changeReputation(state, 5);
+  cue(state, "gelage", { haus: state.player.familyName }, true);
   log(state, "politics", `Im Haus ${state.player.familyName} wird ein Gelage gegeben: Wildbret, Rheinwein und Spielleute. Die Gäste sprechen noch lange davon.`);
   return ok(`Ein glänzendes Fest (+5 Ansehen) für ${cost} Mark.`);
 }
@@ -224,12 +227,15 @@ function runElection(state: GameState, office: ElectionOffice): void {
     changeReputation(state, 6);
     if (office === "hansetag") {
       state.victory = true;
+      cue(state, "hansetag", { name: `${p.firstName} ${p.familyName}`, haus: p.familyName });
       log(state, "story", `Auf dem Hansetag zu Lübeck wählen die Ratssendboten aus Köln, Danzig, Riga und Brügge ${p.firstName} ${p.familyName} zum Haupt der Versammlung – ${rankTitle(state)}! Das Haus ${p.familyName} steht auf dem Gipfel. Der Oheim wäre stolz.`);
     } else {
+      cue(state, "wahl", { name: `${p.firstName} ${p.familyName}`, titel: rankTitle(state) });
       log(state, "politics", `Die Glocken von St. Marien läuten: ${p.firstName} ${p.familyName} ist gewählt und nun ${rankTitle(state)}! Der Gegenkandidat, ${opp.name}, unterliegt.`);
     }
   } else {
     changeReputation(state, -2);
+    cue(state, "wahl-verloren", { amt: OFFICE_NAMES[office], gegner: opp.name });
     log(state, "politics", `Die Wahl zum ${OFFICE_NAMES[office]} ist verloren. ${opp.name[0].toUpperCase()}${opp.name.slice(1)} erhält die Stimmen.`);
   }
 }

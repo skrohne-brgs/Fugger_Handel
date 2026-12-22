@@ -1,4 +1,5 @@
 // Phase 7: Ereignisse – Seuchen, Brände, Ernten, Fehden und die große Geschichte.
+import { cue } from "./scenes";
 import { dateOf, dayNumberOf } from "./calendar";
 import { CITIES, CITY_BY_ID, GOODS, type CityId, type GoodId } from "./data";
 import { nextRandom, pick, randInt } from "./rng";
@@ -85,6 +86,7 @@ const RANDOM_EVENTS: { weight: number; run: RandomEvent }[] = [
         w.workers -= dead;
         extra = " Auch in deinen Betrieben sterben Arbeiter.";
       }
+      cue(state, "pest", { stadt: CITY_BY_ID[city].name });
       log(state, "warning", `Der Schwarze Tod ist zurück: In ${CITY_BY_ID[city].name} wütet die Pest. Die Straßen sind leer, man kauft nur noch Kerzen für die Toten.${extra}${city === "luebeck" ? " Gott schütze dein Haus!" : ""}`);
       return true;
     },
@@ -97,6 +99,7 @@ const RANDOM_EVENTS: { weight: number; run: RandomEvent }[] = [
       const k = state.kontore[city];
       if (k) for (const w of k.workshops) w.closedUntil = state.day + 28;
       addEffect(state, { kind: "brand", title: `Wiederaufbau in ${CITY_BY_ID[city].name}`, cities: [city], goods: ["holz"], eqMult: 0.45, until: state.day + 70 });
+      cue(state, "brand", { stadt: CITY_BY_ID[city].name });
       log(state, "warning", `Feuer! In ${CITY_BY_ID[city].name} brennt ein ganzes Viertel nieder. Für den Wiederaufbau wird Holz knapp.${loss}${k?.workshops.length ? " Deine Betriebe dort ruhen einen Monat." : ""}`);
       return true;
     },
@@ -161,6 +164,7 @@ const RANDOM_EVENTS: { weight: number; run: RandomEvent }[] = [
       const cities: CityId[] = ["hamburg", "bremen", "bruegge"];
       const city = pick(state, cities);
       const loss = kontorLoss(state, city, 0.1, 0.35);
+      cue(state, "sturmflut", { stadt: CITY_BY_ID[city].name });
       log(state, "warning", `Eine Sturmflut überschwemmt die Speicher von ${CITY_BY_ID[city].name}.${loss}`);
       return true;
     },
@@ -184,6 +188,7 @@ const HISTORY: HistoricEvent[] = [
       addEffect(state, { kind: "kaiser", title: "Der Kaiser in Lübeck", cities: ["luebeck"], goods: ["wein", "tuch", "pelze", "wachs"], eqMult: 0.5, until: state.day + 28 });
       const honored = state.player.rank >= 3;
       if (honored) changeReputation(state, 6);
+      cue(state, "kaiser", { name: `${state.player.firstName} ${state.player.familyName}`, rat: honored ? "ja" : "" });
       log(state, "chronicle", `Kaiser Karl IV. zieht mit großem Gefolge in Lübeck ein und nennt die Ratsherren „Herren“ – eine Ehre, die sonst nur Fürsten gebührt.${honored ? " Als Mitglied des Rates wirst du dem Kaiser vorgestellt (+6 Ansehen)." : ""} Wein, Tuch und Pelze sind für die Feste gesucht.`);
     },
   },
@@ -193,13 +198,17 @@ const HISTORY: HistoricEvent[] = [
   },
   {
     key: "knochenhauer1384", year: 1384, month: 9, day: 16,
-    run: (state) => log(state, "chronicle", "In Lübeck wird eine Verschwörung der Knochenhauer gegen den Rat aufgedeckt. Die Rädelsführer werden hingerichtet, die Stadt ist in Aufruhr."),
+    run: (state) => {
+      cue(state, "knochenhauer");
+      log(state, "chronicle", "In Lübeck wird eine Verschwörung der Knochenhauer gegen den Rat aufgedeckt. Die Rädelsführer werden hingerichtet, die Stadt ist in Aufruhr.");
+    },
   },
   {
     key: "vitalien1390", year: 1390, month: 4, day: 1,
     run: (state) => {
       addEffect(state, { kind: "vitalien", title: "Vitalienbrüder auf der Ostsee", cities: BALTIC, goods: [], eqMult: 1, piracy: 3.5, until: dayNumberOf(1398, 4, 1) });
       addEffect(state, { kind: "belagerung", title: "Stockholm belagert", cities: ["stockholm"], goods: ["getreide", "bier", "salz"], eqMult: 0.45, until: dayNumberOf(1392, 9, 1) });
+      cue(state, "vitalienbrueder");
       log(state, "chronicle", "Die Königin Margarethe belagert Stockholm. Mecklenburgische Kaperfahrer – man nennt sie Vitalienbrüder – versorgen die Stadt und plündern dabei jedes Schiff, das ihnen begegnet. Die Ostsee wird gefährlich!");
     },
   },
@@ -220,7 +229,10 @@ const HISTORY: HistoricEvent[] = [
   },
   {
     key: "stoertebeker1401", year: 1401, month: 10, day: 20,
-    run: (state) => log(state, "chronicle", "In Hamburg wird der Seeräuber Klaus Störtebeker mit seinen Gesellen auf dem Grasbrook enthauptet. Das Volk strömt in Scharen herbei."),
+    run: (state) => {
+      cue(state, "stoertebeker");
+      log(state, "chronicle", "In Hamburg wird der Seeräuber Klaus Störtebeker mit seinen Gesellen auf dem Grasbrook enthauptet. Das Volk strömt in Scharen herbei.");
+    },
   },
 ];
 

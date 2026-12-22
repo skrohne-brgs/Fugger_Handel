@@ -1,4 +1,5 @@
 // Zentrale Typen des Spielstands und kleine Hilfen, die alle Module teilen.
+import type { SceneCue } from "./scenes";
 import type { CityId, GoodId, ShipTypeId } from "./data";
 import type { Markets } from "./market";
 
@@ -187,6 +188,10 @@ export interface GameState {
   rivals: Rival[];
   /** einmalige Ereignisse, die schon geschehen sind */
   flags: string[];
+  /** Filmsequenzen, die noch gezeigt werden sollen */
+  scenes?: SceneCue[];
+  /** gesehene Filmsequenzen – zum Wiedersehen in den „Erinnerungen“ */
+  album?: SceneCue[];
   victory?: boolean;
   gameOver?: string;
 }

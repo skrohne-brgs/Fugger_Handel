@@ -387,7 +387,7 @@ input {
   inset: 0;
   background: rgba(20, 13, 6, 0.72);
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
   z-index: 10;
   padding: 20px;
@@ -516,3 +516,97 @@ button.danger { background: linear-gradient(#ad3a2e, #5a140f); }
 .gender label { flex-direction: row; align-items: center; gap: 4px; min-width: 0; font-size: 0.95rem; color: var(--ink); }
 .dialog.wide { max-width: 680px; }
 .letter.victory h1 { color: var(--gold); text-shadow: 0 1px 0 var(--red-dark); }
+
+/* ---------------------------------------------------------------- Bühne, Räume, Film */
+.stage { position: absolute; inset: 0; overflow: hidden; background: #0c0805; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.room { position: absolute; inset: 0; background: #0c0805; }
+.room[hidden] { display: none; }
+.room-stage { position: absolute; inset: 0; }
+.room-stage .stage { opacity: 0; transition: opacity 0.7s; }
+.room-stage .stage.shown { opacity: 1; }
+.room::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.55); }
+.room-back { position: absolute; left: 14px; top: 14px; z-index: 1; background: rgba(28, 19, 10, 0.72) !important; }
+.room-caption {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  padding: 70px 32px 20px;
+  background: linear-gradient(transparent, rgba(14, 9, 4, 0.86));
+  color: #f3e5c3;
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+}
+.room-caption h2 { font-family: var(--font-head); font-weight: normal; font-size: 1.7rem; margin: 0; color: var(--gold-soft); }
+.room-caption p { font-family: var(--font-head); font-style: italic; font-size: 1.15rem; margin: 4px 0 0; max-width: 46em; line-height: 1.35; }
+.toast { z-index: 2; }
+
+.city-banner {
+  position: relative;
+  display: block;
+  width: calc(100% + 28px);
+  height: 132px;
+  margin: 0 -14px 10px;
+  padding: 0;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-bottom: 2px solid var(--wood-2);
+  border-radius: 0;
+  background-color: var(--wood);
+  background-size: cover;
+  background-position: 50% 45%;
+  text-align: left;
+  overflow: hidden;
+}
+.city-banner:hover:not(:disabled) { background-color: var(--wood); background-size: cover; background-position: 50% 45%; }
+.city-banner::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(14, 9, 4, 0.8)); }
+.city-banner h2 { position: absolute; left: 16px; bottom: 6px; margin: 0; padding: 0; border: none; color: #f7e8c4; font-size: 1.8rem; text-shadow: 0 1px 4px #000; }
+.city-banner span { position: absolute; right: 12px; bottom: 10px; padding: 2px 9px; font-size: 0.85rem; color: var(--gold-soft); background: rgba(28, 19, 10, 0.7); border: 1px solid rgba(201, 162, 79, 0.5); border-radius: 3px; }
+.city-banner:hover span { background: rgba(80, 56, 26, 0.9); }
+
+.chron-head { display: flex; justify-content: space-between; align-items: baseline; }
+
+.backdrop.scenic { background: #0c0805; }
+.backdrop.scenic > :not(.backdrop-pic) { position: relative; }
+.backdrop-pic { position: fixed; inset: 0; background-size: cover; background-position: center; filter: brightness(0.72); animation: approach 40s ease-out both; }
+@keyframes approach { from { transform: scale(1); } to { transform: scale(1.12); } }
+.dialog-pic { height: 150px; margin: -22px -28px 16px; background-size: cover; background-position: 50% 40%; border-bottom: 2px solid var(--wood-2); }
+
+.film-switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.dialog.album { max-width: 860px; }
+.memories { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; max-height: 56vh; overflow-y: auto; padding: 2px; }
+.memory { display: flex; flex-direction: column; align-items: flex-start; padding: 0 0 6px; text-align: left; overflow: hidden; }
+.memory img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; margin-bottom: 5px; }
+.memory b { font-family: var(--font-head); font-weight: normal; font-size: 1.02rem; line-height: 1.2; padding: 0 9px; }
+.memory small { color: var(--ink-faint); padding: 0 9px; }
+
+.cinema { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; flex-direction: column; cursor: pointer; outline: none; animation: lights-out 0.5s ease-out both; }
+@keyframes lights-out { from { opacity: 0; } }
+.cinema-stage { position: absolute; inset: 5vh 0 19vh; overflow: hidden; }
+.cinema-stage .stage { opacity: 0; transition: opacity 0.6s; }
+.cinema.lit .cinema-stage .stage { opacity: 1; transition-duration: 1.1s; }
+.cinema-stage::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 180px rgba(0, 0, 0, 0.6); }
+.cinema-title { position: absolute; left: 0; right: 0; top: 13vh; text-align: center; color: #f7e8c4; text-shadow: 0 2px 12px #000, 0 0 40px #000; opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+.cinema.lit.titled .cinema-title { opacity: 1; transition: opacity 1.6s 0.5s; }
+.cinema-title h2 { font-family: var(--font-brand); font-weight: normal; font-size: clamp(2.4rem, 5vw, 4.4rem); margin: 0; line-height: 1.1; padding: 0 5vw; }
+.cinema-title p { font-family: var(--font-head); font-style: italic; font-size: 1.3rem; margin: 8px 0 0; }
+.cinema-bar { position: absolute; inset: auto 0 0; height: 19vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 6vw 8px; }
+.cinema-text { font-family: var(--font-head); font-size: clamp(1.15rem, 1.75vw, 1.6rem); line-height: 1.4; color: #f3e5c3; text-align: center; max-width: 52em; margin: 0; opacity: 0; transition: opacity 0.5s; text-wrap: balance; }
+.cinema.lit .cinema-text { opacity: 1; transition: opacity 1.2s 0.7s; }
+.cinema-hint { position: absolute; right: 18px; bottom: 12px; display: flex; align-items: center; gap: 12px; font-size: 0.85rem; color: rgba(243, 229, 195, 0.6); z-index: 1; }
+.cinema-hint button { background: rgba(14, 9, 4, 0.6); font-size: 0.85rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop-pic, .cinema { animation: none; }
+}
+
+/* niedrige Fenster: der Brief passt ohne Scrollen */
+@media (max-height: 860px) {
+  .letter { padding: 14px 32px 14px; max-width: 760px; }
+  .letter h1 { font-size: 2.2rem; }
+  .letter .subtitle { margin-bottom: 8px; }
+  .letter-body { font-size: 0.98rem; line-height: 1.38; padding: 4px 0; }
+  .letter-body p { margin: 5px 0; }
+  .intro-form { margin-top: 10px; }
+}

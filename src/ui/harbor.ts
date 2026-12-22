@@ -1,4 +1,5 @@
 // Reiter „Hafen“: Flotte, Stadt, Markt, Kontor, Betriebe, Werft.
+import { cityPicture, pictureUrl } from "./pictures";
 import { formatDate, isWinterSeason } from "../engine/calendar";
 import { CITY_BY_ID, GOODS, SHIP_TYPES, type CityId, type ShipTypeId } from "../engine/data";
 import { activeEffects } from "../engine/events";
@@ -17,6 +18,8 @@ import { SHIP_GLYPH } from "./map";
 import { escapeHtml, mark, num } from "./util";
 
 export interface HarborUi {
+  /** Das große Feld zeigt den Hafen statt der Karte */
+  cityView?: boolean;
   selectedShipId?: number;
   selectedCity?: CityId;
   marketMode?: "ship" | "kontor";
@@ -122,7 +125,7 @@ function cityHtml(s: GameState, ui: HarborUi): string {
   return `
     <section class="panel city-panel">
       <div class="city-head">
-        <h2>${c.name}</h2>
+        <button class="city-banner" data-action="view-city" title="${ui.cityView ? "Zurück zur Karte" : "Den Hafen ansehen"}" style="background-image: url('${pictureUrl(cityPicture(cityId, frozen))}')"><h2>${c.name}</h2><span>${ui.cityView ? "Zur Karte" : "Hafen ansehen"}</span></button>
         <div class="city-tags"><span class="badge ${c.status}">${STATUS_LABEL[c.status]}</span><span class="badge">${SIZE_LABEL[c.size]}</span>${homeNote}${c.shipyard ? `<span class="badge">Werft</span>` : ""}${frozen ? `<span class="badge ice">zugefroren</span>` : ""}<span class="badge" title="Akzise auf Verkäufe">Akzise ${tax} %</span></div>
       </div>
       <p class="city-desc">${c.description}</p>

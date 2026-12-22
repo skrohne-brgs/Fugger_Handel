@@ -1,4 +1,5 @@
 // Phase 6: Das Hinterzimmer – Bestechung, Sabotage, Seeräuber und Gericht.
+import { cue } from "./scenes";
 import { formatDate } from "./calendar";
 import { CITY_BY_ID, GOODS } from "./data";
 import { nextRandom, randInt } from "./rng";
@@ -73,11 +74,13 @@ export function holdCourt(state: GameState): void {
     state.trials = state.trials.filter((x) => x !== t);
     if (nextRandom(state) < chance) {
       changeReputation(state, -2);
+      cue(state, "gericht-frei", { klage: t.charge, name: state.player.firstName });
       log(state, "politics", `Gerichtstag in der Sache „${t.charge}“: ${state.player.firstName} ${state.player.familyName} wird freigesprochen. Ganz ohne Gerede geht es dennoch nicht ab.`);
     } else {
       const fine = t.severity * 450;
       book(state, "hinterzimmer", -fine);
       changeReputation(state, -t.severity * 7);
+      cue(state, "gericht-schuldig", { klage: t.charge, name: state.player.firstName, busse: String(fine) });
       log(state, "warning", `Gerichtstag in der Sache „${t.charge}“: schuldig! Das Gericht verhängt eine Buße von ${fine} Mark. Das Ansehen des Hauses ist beschädigt.`);
       if (t.severity >= 2) loseOffice(state);
     }
@@ -193,6 +196,7 @@ export function pirateAttack(state: GameState, ship: Ship, days: number, piracy:
   }
   ship.condition = Math.max(5, ship.condition - randInt(state, 5, 20));
   ship.guards = Math.max(0, ship.guards - randInt(state, 1, 3));
+  cue(state, "seeraeuber", { schiff: ship.name, nach: to });
   log(state, "warning", `Seeräuber haben die „${ship.name}“ auf dem Weg nach ${to} überfallen!${lost.length ? ` Geraubt: ${lost.join(", ")}.` : " Zum Glück war wenig zu holen."}`);
 }
 

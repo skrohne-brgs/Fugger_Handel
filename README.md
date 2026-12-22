@@ -45,7 +45,12 @@ npm run dist:mac   # Ergebnis in release/
 - **Woche beenden:** Schaltfläche oben rechts oder **Leertaste**.
 - **Karte:** Mausrad oder Trackpad zum Zoomen, Ziehen zum Verschieben, ⤢ zeigt wieder die ganze Karte.
   Kleine Schiffe in fremden Farben gehören den Rivalen.
-- **Ton:** Die Glocke oben schaltet die Klänge ein und aus.
+- **Räume:** *Haus & Rat*, *Kontobuch* und *Hinterzimmer* zeigen statt der Karte den jeweiligen Raum. „Zur Karte“ oder
+  **Esc** führt zurück. Ein Klick auf das Bild einer Stadt zeigt ihren Hafen in groß.
+- **Filme:** Große Ereignisse (Hochzeit, Geburt, Wahl, Pest, Schiffbruch …) werden als kurze Sequenzen erzählt. Klick oder
+  **Leertaste** blättert weiter, **Esc** überspringt. Unter „Erinnerungen“ in der Chronik lassen sie sich erneut ansehen,
+  dort und in der Hilfe auch ausschalten.
+- **Ton:** Die Glocke oben schaltet Klänge, Musik und Geräusche ein und aus.
 
 ## Entwicklung
 
@@ -56,4 +61,5 @@ npm run map        # Küstenlinien neu erzeugen (src/ui/mapData.ts)
 ```
 
 Küstenlinien: [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei).
+Gemälde (`src/assets/bilder`): für dieses Spiel mit der Bild-KI von Canva erzeugt.
 Schriften: EB Garamond, IM Fell English, UnifrakturMaguntia (SIL Open Font License).

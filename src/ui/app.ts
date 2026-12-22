@@ -15,13 +15,19 @@ import type { WorkshopType } from "../engine/state";
 import {
   donate, endow, holdFeast, joinSociety, rankTitle, registerCandidacy, withdrawCandidacy,
 } from "../engine/society";
+import { takeScenes } from "../engine/scenes";
 import { backroomHtml } from "./backroom";
+import { Cinema, filmsOn, setFilms } from "./cinema";
 import { harborHtml, type HarborUi } from "./harbor";
 import { houseHtml } from "./house";
 import { ledgerHtml, weeklyCosts } from "./ledger";
 import { baseMapSvg, compassSvg, dynamicLayerSvg, MapView } from "./map";
+import { pictureUrl, type PictureId } from "./pictures";
+import { backRoom, cityRoom, houseRoom, ledgerRoom, type Room } from "./room";
+import { SCENES } from "./scenes";
+import { isMuted, play, setAmbience, toggleMute } from "./sound";
+import { Stage } from "./stage";
 import { HELP_HTML, testamentHtml, victoryHtml } from "./story";
-import { isMuted, play, toggleMute } from "./sound";
 import { escapeHtml, mark } from "./util";
 
 export interface Persistence {
@@ -36,7 +42,7 @@ interface UiState extends HarborUi {
   tab: Tab;
   /** Tag, bis zu dem die Chronik als gelesen gilt */
   seenDay: number;
-  modal?: "intro" | "help" | "buyship" | "rename" | "newgame" | "gameover" | "victory" | "sellship";
+  modal?: "intro" | "help" | "buyship" | "rename" | "newgame" | "gameover" | "victory" | "sellship" | "album";
   buyShipType?: ShipTypeId;
   pendingShipId?: number;
 }
@@ -48,6 +54,11 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "hinterzimmer", label: "Hinterzimmer" },
 ];
 
+/** Bildstreifen am Kopf eines Dialogs */
+function pictureStrip(id: PictureId): string {
+  return `<div class="dialog-pic" style="background-image: url('${pictureUrl(id)}')"></div>`;
+}
+
 export class App {
   private state?: GameState;
   private ui: UiState = { seenDay: 0, tab: "hafen" };
@@ -56,6 +67,8 @@ export class App {
   private toastTimer?: number;
   private mapView: MapView;
   private sideScroll = new Map<Tab, number>();
+  private cinema: Cinema;
+  private stage: Stage;
 
   constructor(root: HTMLElement, persistence: Persistence) {
     this.root = root;
@@ -64,6 +77,8 @@ export class App {
     this.root.addEventListener("click", (e) => this.onClick(e));
     this.root.addEventListener("keydown", (e) => this.onKeyOnElement(e));
     document.addEventListener("keydown", (e) => this.onKey(e));
+    this.cinema = new Cinema(this.root.querySelector<HTMLElement>("#cinema")!);
+    this.stage = new Stage(this.root.querySelector<HTMLElement>("#room-stage")!, { fps: 30, maxWidth: 1600 });
     this.mapView = new MapView(this.root.querySelector<SVGSVGElement>("#map")!, () => this.renderMap());
 
     const saved = persistence.load();
@@ -94,6 +109,11 @@ export class App {
               <button data-action="zoom-out" title="Verkleinern" aria-label="Verkleinern">−</button>
               <button data-action="zoom-reset" title="Ganze Karte" aria-label="Ganze Karte">⤢</button>
             </div>
+            <div id="room" class="room" hidden>
+              <div id="room-stage" class="room-stage"></div>
+              <button class="ghost room-back" data-action="leave-room">Zur Karte</button>
+              <div class="room-caption"><h2></h2><p></p></div>
+            </div>
             <div id="toast" class="toast" role="status" aria-live="polite"></div></section>
           <aside class="side">
             <nav class="tabs" id="tabs" role="tablist"></nav>
@@ -102,6 +122,7 @@ export class App {
           <section class="chron-pane" id="chronicle"></section>
         </main>
         <div id="modal"></div>
+        <div id="cinema"></div>
       </div>`;
   }
 
@@ -135,9 +156,40 @@ export class App {
       side.innerHTML = "";
       chron.innerHTML = "";
     }
+    this.renderRoom();
     this.root.querySelector("#modal")!.innerHTML = this.modalHtml();
     const focus = this.root.querySelector<HTMLElement>("#modal [autofocus]");
     focus?.focus();
+  }
+
+  /** Welcher Raum ist im großen Feld zu sehen? undefined = Karte */
+  private room(): Room | undefined {
+    const s = this.state;
+    if (!s) return undefined;
+    switch (this.ui.tab) {
+      case "haus": return houseRoom(s);
+      case "konto": return ledgerRoom(s);
+      case "hinterzimmer": return backRoom(s);
+      default: return this.ui.cityView && this.ui.selectedCity ? cityRoom(s, this.ui.selectedCity) : undefined;
+    }
+  }
+
+  private renderRoom(): void {
+    const el = this.root.querySelector<HTMLElement>("#room")!;
+    const room = this.room();
+    el.hidden = !room;
+    if (room) {
+      el.querySelector("h2")!.textContent = room.title;
+      el.querySelector("p")!.textContent = room.line;
+      if (this.stage.picture !== room.picture) {
+        this.stage.el.classList.remove("shown");
+        // Beim Betreten kommt die Kamera ein Stück näher
+        this.stage.show(room.picture, [0.5, 0.5, 1.02], [0.5, 0.52, 1.09], 14)
+          .then(() => this.stage.el.classList.add("shown"))
+          .catch(() => undefined);
+      } else this.stage.start();
+    } else this.stage.stop();
+    if (!this.cinema.playing) setAmbience(!this.state ? "stille" : room?.ambience ?? "meer");
   }
 
   private renderMap(): void {
@@ -195,7 +247,8 @@ export class App {
       const fresh = e.day > this.ui.seenDay ? "fresh" : "";
       return `<li class="entry ${e.kind} ${fresh}"><span class="when">${formatDate(e.day).replace(" Anno ", " ")}</span><span class="what">${escapeHtml(e.text)}</span></li>`;
     });
-    return `<h2>Chronik</h2><ol class="entries">${items.join("")}</ol>`;
+    const memories = s.album?.length ? `<button class="link" data-action="album">Erinnerungen (${s.album.length})</button>` : "";
+    return `<div class="chron-head"><h2>Chronik</h2>${memories}</div><ol class="entries">${items.join("")}</ol>`;
   }
 
   // ------------------------------------------------------------ Dialoge
@@ -222,13 +275,18 @@ export class App {
           </form>
         </div>`;
     } else if (m === "help") {
-      inner = `<div class="dialog wide">${HELP_HTML}<div class="actions"><button class="primary" data-action="close" autofocus>Verstanden</button></div></div>`;
+      inner = `<div class="dialog wide">${HELP_HTML}${this.filmSwitchHtml()}<div class="actions"><button class="primary" data-action="close" autofocus>Verstanden</button></div></div>`;
+    } else if (m === "album" && s) {
+      const cards = (s.album ?? []).map((c, i) => ({ c, i, scene: SCENES[c.id] })).filter((x) => x.scene).reverse()
+        .map(({ c, i, scene }) => `<button class="memory" data-action="replay" data-index="${i}"><img src="${pictureUrl(scene.shots[scene.shots.length - 1].pic)}" alt="" loading="lazy" decoding="async" /><b>${escapeHtml(scene.title(c.vars))}</b><small>${formatDate(c.day)}</small></button>`);
+      inner = `<div class="dialog album"><h3>Erinnerungen des Hauses ${escapeHtml(s.player.familyName)}</h3><div class="memories">${cards.join("")}</div>
+        ${this.filmSwitchHtml()}<div class="actions"><button class="primary" data-action="close" autofocus>Schließen</button></div></div>`;
     } else if (m === "newgame") {
       inner = `<div class="dialog"><h3>Neues Spiel beginnen?</h3><p>Der jetzige Spielstand geht dabei verloren.</p>
         <div class="actions"><button data-action="close" autofocus>Abbrechen</button><button class="primary danger" data-action="newgame">Neu beginnen</button></div></div>`;
     } else if (m === "buyship" && s && this.ui.buyShipType) {
       const t = SHIP_TYPES[this.ui.buyShipType];
-      inner = `<div class="dialog"><h3>Eine ${t.name} erwerben</h3>
+      inner = `<div class="dialog">${pictureStrip("werft")}<h3>Eine ${t.name} erwerben</h3>
         <form data-form="buyship"><label>Name des Schiffes <input name="name" value="${escapeHtml(suggestShipName(s))}" maxlength="40" autofocus required /></label>
         <p class="muted">Preis: ${mark(t.price)} · ${t.capacity} Last Laderaum</p>
         <div class="actions"><button type="button" data-action="close">Abbrechen</button><button class="primary" type="submit">Kaufen und taufen</button></div></form></div>`;
@@ -250,7 +308,13 @@ export class App {
       inner = `<div class="letter victory">${victoryHtml(s)}
         <div class="actions"><button data-action="newgame-ask">Neues Spiel</button><button class="primary" data-action="close" autofocus>Weiterspielen</button></div></div>`;
     }
-    return `<div class="backdrop">${inner}</div>`;
+    const scenery: Partial<Record<NonNullable<UiState["modal"]>, PictureId>> = { intro: "brief", gameover: "bankrott", victory: "hansetag" };
+    const pic = scenery[m];
+    return `<div class="backdrop ${pic ? "scenic" : ""}">${pic ? `<div class="backdrop-pic" style="background-image: url('${pictureUrl(pic)}')"></div>` : ""}${inner}</div>`;
+  }
+
+  private filmSwitchHtml(): string {
+    return `<p class="film-switch"><span>Filmsequenzen bei großen Ereignissen: <b>${filmsOn() ? "an" : "aus"}</b></span> <button class="small-btn" data-action="films">${filmsOn() ? "Ausschalten" : "Einschalten"}</button></p>`;
   }
 
   // ------------------------------------------------------------ Eingaben
@@ -266,18 +330,29 @@ export class App {
   private commit(r?: Result, cue?: "coin" | "bell"): void {
     const s = this.state;
     if (r) play(!r.ok ? "error" : cue ?? "page");
+    const scenes = s ? takeScenes(s) : [];
     if (s) {
-      if (s.gameOver && this.ui.modal !== "gameover") this.ui.modal = "gameover";
-      else if (s.victory && !s.flags.includes("sieg-gefeiert")) {
-        s.flags.push("sieg-gefeiert");
-        this.ui.modal = "victory";
-        play("fanfare");
-      }
       if (this.ui.selectedShipId !== undefined && !shipById(s, this.ui.selectedShipId)) this.ui.selectedShipId = s.ships[0]?.id;
       this.persistence.save(s);
     }
     this.render();
-    if (r) this.toast(r);
+    this.cinema.play(filmsOn() ? scenes : [], () => {
+      this.finale();
+      if (r) this.toast(r);
+    });
+  }
+
+  /** Nach den Filmen: Sieg oder Ende des Hauses verkünden, den Raum wieder beleben */
+  private finale(): void {
+    const s = this.state;
+    if (s?.gameOver) this.ui.modal = "gameover";
+    else if (s?.victory && !s.flags.includes("sieg-gefeiert")) {
+      s.flags.push("sieg-gefeiert");
+      this.ui.modal = "victory";
+      this.persistence.save(s);
+      play("fanfare");
+    }
+    this.render();
   }
 
   private onKeyOnElement(e: KeyboardEvent): void {
@@ -291,6 +366,8 @@ export class App {
 
   private onKey(e: KeyboardEvent): void {
     const t = e.target as HTMLElement;
+    if (this.cinema.playing) return this.cinema.key(e);
+    if (e.key === "Escape" && !this.ui.modal && this.room()) return this.leaveRoom();
     if (this.ui.modal) {
       if (e.key === "Escape" && this.ui.modal !== "intro" && this.ui.modal !== "gameover") {
         this.ui.modal = undefined;
@@ -308,6 +385,13 @@ export class App {
       this.ui.tab = TABS[n - 1].id;
       this.render();
     }
+  }
+
+  /** zurück zur Karte */
+  private leaveRoom(): void {
+    this.ui.cityView = false;
+    this.ui.tab = "hafen";
+    this.render();
   }
 
   private doEndWeek(): void {
@@ -334,6 +418,9 @@ export class App {
       case "help":
         this.ui.modal = "help";
         return this.render();
+      case "films":
+        setFilms(!filmsOn());
+        return this.render();
       case "close":
         this.ui.modal = undefined;
         return this.render();
@@ -356,6 +443,19 @@ export class App {
 
     const n = (k: string) => Number(d[k]);
     switch (a) {
+      case "leave-room":
+        return this.leaveRoom();
+      case "view-city":
+        this.ui.cityView = !this.ui.cityView;
+        return this.render();
+      case "album":
+        this.ui.modal = "album";
+        return this.render();
+      case "replay": {
+        const c = s.album?.[n("index")];
+        if (c) this.cinema.play([c], () => this.render());
+        return;
+      }
       case "end-week":
         return this.doEndWeek();
       case "tab":
