@@ -236,13 +236,23 @@ const HISTORY: HistoricEvent[] = [
   },
 ];
 
+/** Diese Tage erzählt die Kampagne auf ihre Weise */
+const TOLD_BY_CAMPAIGN = ["karl1375", "knochenhauer1384", "stoertebeker1401"];
+
+/** Was in übersprungenen Jahren geschah, gilt als geschehen */
+export function skipHistory(state: GameState): void {
+  for (const h of HISTORY) {
+    if (dayNumberOf(h.year, h.month, h.day) <= state.day && !state.flags.includes(h.key)) state.flags.push(h.key);
+  }
+}
+
 export function checkHistory(state: GameState): void {
   const d = dateOf(state.day);
   for (const h of HISTORY) {
     if (state.flags.includes(h.key)) continue;
     if (h.year === d.year && h.month === d.month && h.day === d.day) {
       state.flags.push(h.key);
-      h.run(state);
+      if (!state.campaign || !TOLD_BY_CAMPAIGN.includes(h.key)) h.run(state);
     }
   }
 }

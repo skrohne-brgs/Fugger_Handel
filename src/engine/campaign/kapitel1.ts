@@ -53,7 +53,12 @@ export function deliver(s: GameState, id: string): void {
 export const KAPITEL_1: Chapter = {
   number: 1,
   title: "Das Erbe",
+  years: "1370–71",
+  start: dayNumberOf(1370, 4, 1),
   deadline: MARTINI,
+  until: "bis Martini",
+  opening: "k1-auftakt",
+  failText: (s) => `Zu Martini waren noch ${openSum(s)} Mark offen. Hermen Stenvort hat das Haus in der Mengstraße übernommen.`,
 
   creditors: {
     stenvort: { name: "Hermen Stenvort", note: "Zahlbar zu Martini 1371, sonst fällt ihm das Haus zu. Zu Neujahr schlägt er ein Zehntel auf den offenen Rest." },

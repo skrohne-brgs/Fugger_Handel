@@ -202,6 +202,10 @@ export function sell(state: GameState, t: Trader, good: GoodId, qty: number): Re
   if (tax) book(state, "steuern", -tax);
   state.markets[city][good] = stock + qty;
   state.stats.sold += gross;
+  if (state.campaign && city !== "skanoer") {
+    const tally = (state.campaign.tally ??= {});
+    tally[good] = (tally[good] ?? 0) + qty;
+  }
   observe(state, city);
   const profit = gross - tax - costShare;
   const profitText = profit >= 0 ? `Gewinn ${profit} Mark` : `Verlust ${-profit} Mark`;

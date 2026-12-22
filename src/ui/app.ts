@@ -2,9 +2,9 @@
 import { formatDate, isWinterSeason, monthOf, seasonName } from "../engine/calendar";
 import { SHIP_TYPES, type CityId, type GoodId, type ShipTypeId } from "../engine/data";
 import {
-  advanceCampaign, answerLetter, closeLetter, finishChapter, openLetter, payDebt,
+  advanceCampaign, answerLetter, closeLetter, deliverGoods, finishChapter, openLetter, payDebt,
 } from "../engine/campaign/campaign";
-import { newCampaign, toFreeGame } from "../engine/campaign/start";
+import { newCampaign, nextChapter, toFreeGame } from "../engine/campaign/start";
 import { propose, sendGift } from "../engine/family";
 import { loanOffers, repayLoan, takeLoan } from "../engine/finance";
 import {
@@ -23,7 +23,7 @@ import { takeScenes } from "../engine/scenes";
 import { backroomHtml } from "./backroom";
 import { letterHtml, letterPicture } from "./letters";
 import { introHtml, menuHtml, type Mode } from "./menu";
-import { chapterEndHtml, questsHtml, trackerHtml } from "./quests";
+import { chapterEndHtml, chapterEndMusic, chapterEndPicture, questsHtml, readyToDeliver, trackerHtml } from "./quests";
 import { Cinema, filmsOn, setFilms } from "./cinema";
 import { harborHtml, type HarborUi } from "./harbor";
 import { houseHtml } from "./house";
@@ -238,7 +238,7 @@ export class App {
     if (!s) return ["ausfahrt"];
     if (this.ui.modal === "victory") return ["triumph"];
     if (this.ui.modal === "gameover") return ["trauer"];
-    if (this.ui.modal === "chapter") return [s.campaign?.status === "geschafft" ? "triumph" : "trauer"];
+    if (this.ui.modal === "chapter") return [chapterEndMusic(s)];
     return room?.music ? [room.music] : mapScore(monthOf(s.day));
   }
 
@@ -270,6 +270,7 @@ export class App {
 
   /** kleine Hinweise an den Reitern: Wo wartet etwas? */
   private tabAlert(s: GameState, tab: Tab): string {
+    if (tab === "auftraege" && readyToDeliver(s)) return `<span class="dot soft" title="Ware liegt zum Abliefern bereit">•</span>`;
     if (tab === "hinterzimmer" && s.trials.length) return `<span class="dot" title="Gerichtsverfahren">!</span>`;
     if (tab === "konto" && s.loans.some((l) => l.dueDay - s.day < 28)) return `<span class="dot" title="Kredit bald fällig">!</span>`;
     if (tab === "haus" && s.player.candidacy) return `<span class="dot soft" title="Kandidatur läuft">•</span>`;
@@ -371,7 +372,7 @@ export class App {
     let pic = scenery[m];
     if (m === "letter" && s) pic = letterPicture(openLetter(s)?.id ?? "");
     if (m === "reread") pic = letterPicture(this.ui.letterId ?? "");
-    if (m === "chapter" && s) pic = s.campaign?.status === "geschafft" ? "haus" : "bankrott";
+    if (m === "chapter" && s) pic = chapterEndPicture(s);
     // Hilfsdialoge des Hauptmenüs behalten dessen Bild
     if (!s && !pic) pic = "ausfahrt";
     return `<div class="backdrop ${pic ? "scenic" : ""}">${pic ? `<div class="backdrop-pic" style="background-image: url('${pictureUrl(pic)}')"></div>` : ""}${inner}</div>`;
@@ -578,6 +579,14 @@ export class App {
         return this.render();
       case "pay-debt":
         return this.commit(payDebt(s, d.debt!, n("amount")), "coin");
+      case "deliver":
+        return this.commit(deliverGoods(s, d.goal!), "coin");
+      case "next-chapter": {
+        const next = nextChapter(s);
+        if (!next) return this.toast({ ok: false, message: "Hier endet die Geschichte." });
+        this.persistence.save("kapitel", next);
+        return this.enter(next, next.day - 1);
+      }
       case "finish-chapter":
         return this.commit(finishChapter(s), "bell");
       case "retry-ask":

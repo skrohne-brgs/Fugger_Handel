@@ -1,5 +1,6 @@
 // Hauptmenü und Beginn eines neuen Spiels.
 import { formatDate } from "../engine/calendar";
+import { hasNextChapter } from "../engine/campaign/start";
 import type { GameState } from "../engine/state";
 import { chapterLabel } from "./quests";
 import { testamentHtml } from "./story";
@@ -9,7 +10,7 @@ export type Mode = "kampagne" | "frei";
 
 function describe(s: GameState): string {
   const where = s.campaign
-    ? s.campaign.status === "geschafft" ? `${chapterLabel(s)}, abgeschlossen` : chapterLabel(s)
+    ? s.campaign.status === "geschafft" ? `${chapterLabel(s)}, abgeschlossen. ${hasNextChapter(s) ? "Das nächste Kapitel wartet." : "Die Kampagne ist zu Ende."}` : chapterLabel(s)
     : `${s.player.firstName}, ${s.player.generation}. Generation`;
   return `Haus ${escapeHtml(s.player.familyName)}, ${formatDate(s.day)}<br />${escapeHtml(where)}`;
 }
@@ -24,7 +25,7 @@ export function menuHtml(saves: Record<Mode, GameState | undefined>): string {
   };
   return `<div class="letter menu"><h1>Kogge &amp; Kontor</h1><p class="subtitle">Ein Kaufmannsleben zur Zeit der Hanse</p>
     <div class="menu-cards">
-      ${card("kampagne", "Kampagne", "Wer hat den Oheim ruiniert? Eine Geschichte in Kapiteln, mit Aufträgen, Fristen und Entscheidungen, die nachwirken.")}
+      ${card("kampagne", "Kampagne", "Wer hat den Oheim ruiniert? Eine Geschichte in sechs Kapiteln von 1370 bis 1402, mit Aufträgen, Fristen und Entscheidungen, die nachwirken.")}
       ${card("frei", "Freies Spiel", "Ein Kontor, eine Kogge und alle Zeit der Welt. Steig auf, wie du willst, bis an die Spitze des Hansetags.")}
     </div>
     <div class="actions"><button data-action="sound">Ton</button><button data-action="help">Hilfe</button></div></div>`;

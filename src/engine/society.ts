@@ -178,6 +178,7 @@ export function nextElectionDay(state: GameState, office: ElectionOffice): numbe
 export function registerCandidacy(state: GameState): Result {
   const office = nextOffice(state);
   if (!office) return fail("Es gibt kein höheres Amt mehr.");
+  if (office === "hansetag" && state.campaign) return fail("Darüber entscheidet das letzte Kapitel der Kampagne.");
   const missing = officeRequirements(state, office);
   if (missing.length) return fail(`Noch nicht wählbar: ${missing.join(", ")}.`);
   state.player.candidacy = office;

@@ -1,9 +1,21 @@
 // Ablauf der Kampagne: stellt Briefe zu, prüft Ziele und Fristen, wertet Entscheidungen aus.
-import { book, fail, log, ok, type GameState, type Result } from "../state";
+import { CITY_BY_ID, GOOD_BY_ID, type CityId, type GoodId } from "../data";
+import { book, fail, log, ok, removeGoods, type GameState, type Hold, type Result } from "../state";
+import { LETTER_BOOK } from "./hilfen";
 import { KAPITEL_1 } from "./kapitel1";
+import { KAPITEL_2 } from "./kapitel2";
+import { KAPITEL_3 } from "./kapitel3";
+import { KAPITEL_4 } from "./kapitel4";
+import { KAPITEL_5 } from "./kapitel5";
+import { KAPITEL_6 } from "./kapitel6";
 import type { Campaign, Chapter, Choice, Goal, Letter, LetterRecord } from "./types";
 
-const CHAPTERS: Chapter[] = [KAPITEL_1];
+export const CHAPTERS: Chapter[] = [KAPITEL_1, KAPITEL_2, KAPITEL_3, KAPITEL_4, KAPITEL_5, KAPITEL_6];
+for (const c of CHAPTERS) Object.assign(LETTER_BOOK, c.letters);
+
+export function chapterByNumber(n: number): Chapter | undefined {
+  return CHAPTERS.find((c) => c.number === n);
+}
 
 export function chapterOf(s: GameState): Chapter | undefined {
   return s.campaign && CHAPTERS.find((c) => c.number === s.campaign!.chapter);
@@ -16,7 +28,8 @@ export function freshCampaign(chapter: number, day: number): Campaign {
 // ---------------------------------------------------------------- Briefe
 
 export function letterDef(s: GameState, id: string): Letter | undefined {
-  return chapterOf(s)?.letters[id];
+  // auch Briefe aus früheren Kapiteln bleiben lesbar
+  return s.campaign ? LETTER_BOOK[id] : undefined;
 }
 
 /** Der älteste Brief, der noch auf dem Tisch liegt */
@@ -84,8 +97,15 @@ export function goalDone(s: GameState, id: string): boolean {
   return s.campaign?.goals.includes(id) ?? false;
 }
 
+/** Zählt nur, was schon im Auftragsbuch steht – Entscheidungen bringen neue Hauptziele */
 export function mainGoalsDone(s: GameState): boolean {
-  return chapterOf(s)?.goals.every((g) => !g.main || goalDone(s, g.id)) ?? false;
+  const main = visibleGoals(s).filter((g) => g.main);
+  return main.length > 0 && main.every((g) => goalDone(s, g.id));
+}
+
+function reached(s: GameState, g: Goal): boolean {
+  if (g.delivery && deliveredQty(s, g.id) < g.delivery.qty) return false;
+  return g.done?.(s) ?? g.delivery !== undefined;
 }
 
 /** Wie oft kann die Woche noch beendet werden, bevor die Frist verstreicht? */
@@ -96,11 +116,50 @@ export function weeksLeft(s: GameState): number {
 
 function settleGoals(s: GameState): void {
   for (const g of visibleGoals(s)) {
-    if (goalDone(s, g.id) || !g.done(s)) continue;
+    if (goalDone(s, g.id) || !reached(s, g)) continue;
     s.campaign!.goals.push(g.id);
     g.reward?.give(s);
     log(s, "story", `Auftrag erfüllt: ${g.title}.${g.reward ? ` (${g.reward.text})` : ""}`);
   }
+}
+
+// ---------------------------------------------------------------- Lieferungen
+
+export function deliveredQty(s: GameState, goalId: string): number {
+  return s.campaign?.delivered?.[goalId] ?? 0;
+}
+
+/** Eigene Laderäume am Ort: erst die Schiffe, dann der Speicher */
+function holdsAt(s: GameState, city: CityId): Hold[] {
+  const ships: Hold[] = s.ships.filter((x) => x.location.kind === "port" && x.location.city === city);
+  const kontor = s.kontore[city];
+  return kontor ? [...ships, kontor] : ships;
+}
+
+export function availableAt(s: GameState, city: CityId, good: GoodId): number {
+  return holdsAt(s, city).reduce((a, h) => a + (h.cargo[good] ?? 0), 0);
+}
+
+export function deliverGoods(s: GameState, goalId: string): Result {
+  const goal = visibleGoals(s).find((g) => g.id === goalId);
+  const d = goal?.delivery;
+  if (!s.campaign || !goal || !d || s.campaign.status !== "laufend" || s.gameOver) return fail("Hier wird nichts erwartet.");
+  const open = d.qty - deliveredQty(s, goalId);
+  const qty = Math.min(open, availableAt(s, d.city, d.good));
+  if (open <= 0) return fail("Alles ist schon geliefert.");
+  if (qty <= 0) return fail(`In ${CITY_BY_ID[d.city].name} hast du kein${d.good === "pelze" ? "e" : ""} ${GOOD_BY_ID[d.good].name} liegen.`);
+  let left = qty;
+  for (const h of holdsAt(s, d.city)) {
+    const take = Math.min(left, h.cargo[d.good] ?? 0);
+    if (take > 0) removeGoods(h, d.good, take);
+    left -= take;
+  }
+  const sum = qty * d.pay;
+  if (sum) book(s, "verkauf", sum);
+  (s.campaign.delivered ??= {})[goalId] = deliveredQty(s, goalId) + qty;
+  const rest = open - qty;
+  log(s, "trade", `${qty} Last ${GOOD_BY_ID[d.good].name} an ${d.to} übergeben${sum ? ` und ${sum} Mark erhalten` : ""}.${rest ? ` Es fehlen noch ${rest}.` : ""}`);
+  return ok(`${qty} Last ${GOOD_BY_ID[d.good].name} abgeliefert${rest ? `, es fehlen noch ${rest}` : ""}.`);
 }
 
 // ---------------------------------------------------------------- Ablauf
@@ -113,6 +172,7 @@ export function advanceCampaign(s: GameState, weekly: boolean): void {
   const c = s.campaign;
   const chapter = chapterOf(s);
   if (!c || !chapter || c.status !== "laufend" || s.gameOver) return;
+  if (weekly) chapter.weekly?.(s);
   settleGoals(s);
   let told = false;
   for (const b of chapter.beats) {

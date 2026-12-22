@@ -51,7 +51,7 @@ export const HELP_HTML = `
   <h3>Wie man Handel treibt</h3>
   <ul>
     <li><b>Ziel:</b> Bringe dein Haus zu Reichtum und Ehre – über die Kaufleutekompanie und die Zirkelgesellschaft in den Rat, ins Bürgermeisteramt und schließlich an die Spitze des Hansetags.</li>
-    <li><b>Kampagne:</b> Der Reiter „Aufträge“ zeigt Ziele, Frist und Gläubiger. Schulden zahlst du dort in beliebigen Teilen. Alte Briefe kannst du nachlesen.</li>
+    <li><b>Kampagne:</b> Der Reiter „Aufträge“ zeigt Ziele, Frist und Gläubiger. Schulden zahlst du dort in beliebigen Teilen, und dort lieferst du bestellte Ware ab, sobald sie auf einem Schiff oder im Speicher am Zielort liegt. Alte Briefe kannst du nachlesen.</li>
     <li><b>Handeln:</b> Wähle ein Schiff im Hafen und kaufe oder verkaufe auf dem Markt. Jede Last verschiebt den Preis. In Städten mit Kontor handelt auch dein Speicher – umschalten über „Schiff / Speicher“.</li>
     <li><b>Segeln:</b> Schiff wählen, dann auf der Karte ein Ziel anklicken. Die Woche beendest du mit der Leertaste oder dem Knopf oben rechts.</li>
     <li><b>Wissen:</b> Preise kennst du nur, wo eines deiner Schiffe liegt oder ein Kontor steht. Andernorts siehst du den Stand deines letzten Besuchs.</li>

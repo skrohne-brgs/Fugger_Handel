@@ -684,3 +684,8 @@ button.danger { background: linear-gradient(#ad3a2e, #5a140f); }
 /* fünf Reiter in der Kampagne: jeder so breit wie sein Wort */
 .tabs.five .tab { flex: 1 1 auto; font-size: 0.94rem; padding-left: 5px; padding-right: 5px; }
 @media (max-width: 1300px) { .tabs.five .tab { font-size: 0.86rem; padding-left: 3px; padding-right: 3px; } }
+
+/* Lieferaufträge */
+.delivery { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 6px; }
+.panel details { margin-top: 8px; }
+.panel summary { cursor: pointer; color: var(--ink-soft); padding: 4px 0; }

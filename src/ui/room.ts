@@ -33,13 +33,27 @@ export function houseRoom(s: GameState): Room {
   return { picture: infant ? "wiege" : "haus", title: `Haus ${p.familyName} in der Mengstraße`, line: weekly(s, lines), ambience: "feuer", music: infant ? "wiegenlied" : "haus" };
 }
 
+/** Das Auftragsbuch liegt in jedem Kapitel an einem anderen Ort der Geschichte */
 export function questRoom(s: GameState): Room {
-  const lines = s.campaign?.facts.includes("seite-weg")
+  const knows = (f: string) => s.campaign?.facts.includes(f) ?? false;
+  const room = (picture: PictureId, title: string, lines: string[], ambience: Ambience = "regen", music: Track = "kontobuch"): Room =>
+    ({ picture, title, line: weekly(s, lines), ambience, music });
+  switch (s.campaign?.chapter) {
+    case 2: return room("kontobuch", "Alheyds Zählbrett", ["Für jede Last Hering ein Strich. Morkerkes Striche stehen daneben, in Rot.", "Es riecht nach Salz bis hinauf in die Schreibkammer."]);
+    case 3: return room("keller", "Der Keller des Rathauses", ["Achthundert Gäste. Du zählst die Fässer und kommst jedes Mal auf zu wenige.", "Der Kellermeister prüft jeden Tropfen, manche zweimal."], "stille");
+    case 4: return knows("bertrams-brief") && s.campaign.beats.includes("k4-abschied")
+      ? room("pult", "Alheyds Pult", ["Die Feder liegt noch so, wie sie sie hingelegt hat.", "Taleke setzt sich auf den Rand des Stuhls, als käme gleich jemand wieder."])
+      : room("pult", "Das große Pult", ["Vom Markt her hört man Stimmen. Es sind mehr als sonst.", "Alheyd hat das Fenster geschlossen. Es nützt nichts."], "wind");
+    case 5: return knows("zweite-haelfte")
+      ? room("seite", "Bertrams Seite", ["Riss an Riss. Man muss sie nicht mehr lesen, man weiß es jetzt.", "Mein liebes Kind. So fing jeder seiner Briefe an."], "feuer")
+      : room("pult", "Talekes Pult", ["Auf der Karte steckt für jedes verlorene Schiff eine Nadel. Die Nadeln werden knapp.", "Taleke rechnet Bewaffnete gegen Ladungen auf und murmelt dabei."], "wind");
+    case 6: return room("pult", "Talekes Pult", ["Acht Namen stehen auf dem Blatt. Neben einigen ist ein Haken.", "Im Regal, zwischen Zoll und Hafengeld: Salz, 1368."], "stille");
+  }
+  return room("nachlass", "Bertrams Schreibtisch", knows("seite-weg")
     ? ["Der gezackte Rand im Buch ist geblieben. Die halbe Seite liegt nun in Danzig.", "Vierzig Last Roggen. Du kennst die Zeile inzwischen auswendig."]
-    : s.campaign?.facts.includes("seite-gefunden")
-    ? ["Du legst die halbe Seite an den gezackten Rand im Buch. Sie passt. Der Rest fehlt.", "Vierzig Last Roggen. Du liest die Zeile noch einmal."]
-    : ["Das Buch liegt aufgeschlagen beim Herbst 1368. Wo die Seite war, ist nur noch ein Rand.", "Bertrams Mantel hängt noch über dem Stuhl. Niemand hat ihn weggeräumt."];
-  return { picture: "nachlass", title: "Bertrams Schreibtisch", line: weekly(s, lines), ambience: "regen", music: "kontobuch" };
+    : knows("seite-gefunden")
+      ? ["Du legst die halbe Seite an den gezackten Rand im Buch. Sie passt. Der Rest fehlt.", "Vierzig Last Roggen. Du liest die Zeile noch einmal."]
+      : ["Das Buch liegt aufgeschlagen beim Herbst 1368. Wo die Seite war, ist nur noch ein Rand.", "Bertrams Mantel hängt noch über dem Stuhl. Niemand hat ihn weggeräumt."]);
 }
 
 export function ledgerRoom(s: GameState): Room {

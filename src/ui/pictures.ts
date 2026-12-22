@@ -10,7 +10,8 @@ export type PictureId =
   | "hafen-nord" | "hafen-stockholm" | "hafen-ost" | "hafen-ostsee" | "hafen-schonen"
   | "ausfahrt" | "werft" | "sturm" | "sturmflut" | "seeraeuber" | "eis"
   | "hochzeit" | "trauer" | "pest" | "brand" | "gericht" | "rat" | "hansetag" | "kaiser" | "aufruhr" | "bankrott"
-  | "nachlass" | "seite" | "zahltag" | "diele" | "winterabend";
+  | "nachlass" | "seite" | "zahltag" | "diele" | "winterabend"
+  | "vitte" | "keller" | "verschwoerung" | "stockholm" | "kajuete" | "kerker" | "pult" | "greis" | "flotte";
 
 export type Weather = "schnee" | "regen" | "funken" | "nebel" | "staub";
 
@@ -68,6 +69,15 @@ export const PICTURES: Record<PictureId, Picture> = {
   zahltag: { light: [[0.345, 0.48, 0.16, 0.22], [0.49, 0.48, 0.16, 0.22]], weather: ["staub"] },
   diele: { fire: [[0.085, 0.61, 0.05, 0.09]], light: [[0.09, 0.62, 0.42, 0.3]], water: [[0.79, 0.52, 0.89, 0.63]], waves: 0.5, weather: ["staub"] },
   winterabend: { fire: [[0.323, 0.465, 0.009, 0.035]], light: [[0.323, 0.5, 0.3, 0.26]], weather: ["staub"] },
+  vitte: { fire: [[0.068, 0.085, 0.014, 0.035], [0.232, 0.17, 0.01, 0.03], [0.345, 0.23, 0.007, 0.02]], light: [[0.07, 0.1, 0.2, 0.3], [0.24, 0.2, 0.18, 0.25]], water: [[0.55, 0.32, 1.1, 0.46]], waves: 0.6, weather: ["nebel", "funken"] },
+  keller: { fire: [[0.55, 0.585, 0.007, 0.045]], light: [[0.55, 0.62, 0.42, 0.3]], weather: ["staub"] },
+  verschwoerung: { fire: [[0.495, 0.57, 0.007, 0.03]], light: [[0.495, 0.6, 0.42, 0.34]], weather: ["staub"] },
+  stockholm: { water: [[-0.1, 0.5, 1.1, 1.1]], waves: 0.5, light: [[0.25, 0.38, 0.1, 0.35]], weather: ["schnee"] },
+  pult: { weather: ["staub"] },
+  kajuete: { fire: [[0.471, 0.235, 0.01, 0.03]], light: [[0.471, 0.26, 0.5, 0.32]], sway: 0.35, weather: ["staub"] },
+  greis: { fire: [[0.485, 0.57, 0.06, 0.1]], light: [[0.485, 0.62, 0.5, 0.35]], weather: ["staub"] },
+  flotte: { water: [[-0.1, 0.68, 1.1, 1.1]], waves: 1 },
+  kerker: { light: [[0.945, 0.31, 0.14, 0.3], [0.94, 0.85, 0.12, 0.2]], weather: ["staub"] },
 };
 
 export function pictureUrl(id: PictureId): string {

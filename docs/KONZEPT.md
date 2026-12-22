@@ -77,7 +77,7 @@ Was Fugger II ausgemacht hat, war die Atmosphäre aus Geschichte und Spielmechan
 - **Abstimmung:** Mit simulierten Spielern über 15–30 Jahre geprüft, dass ein sorgfältiger Händler wachsen kann und
   die Rivalen dennoch ernsthafte Konkurrenz bleiben.
 
-## Kampagne (Kapitel 1 umgesetzt)
+## Kampagne (alle sechs Kapitel umgesetzt)
 
 Eine Geschichte in sechs Kapiteln neben dem freien Spiel. Aufbau, Auflösung und Folgen der Entscheidungen: [KAMPAGNE.md](KAMPAGNE.md).
 
@@ -86,7 +86,7 @@ Eine Geschichte in sechs Kapiteln neben dem freien Spiel. Aufbau, Auflösung und
 - **Räume:** Haus, Schreibkammer und Hinterzimmer haben je ein festes Gemälde mit bewegtem Feuer, Kerzenlicht und Staub,
   dazu einen Satz, der zur Lage passt (Wiege im Haus, leere Truhe, drohender Prozess). Jede Stadt hat ein Hafenbild,
   bei Eis ein Winterbild. Mehrere Städte einer Region teilen sich ein Bild.
-- **Filme:** 25 kurze Sequenzen aus Gemälden mit Kamerafahrt, bewegtem Wasser und Feuer, Wetter, Geräuschen, eigener Musik und Erzähltext.
+- **Filme:** 55 kurze Sequenzen aus Gemälden mit Kamerafahrt, bewegtem Wasser und Feuer, Wetter, Geräuschen, eigener Musik und Erzähltext.
   Die Spiellogik meldet Ereignisse nur (`src/engine/scenes.ts`), das Drehbuch steht in `src/ui/scenes.ts`.
   Alltägliches (Sturm, Eis, Gelage) wird nur beim ersten Mal gezeigt, höchstens drei Filme folgen aufeinander.
 - **Musik:** zwölf eigene Stücke im Stil der Zeit, gespielt mit aufgenommenen Instrumenten (Harfe, Laute, Blockflöte, Fidel, Schalmei,
