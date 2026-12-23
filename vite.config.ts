@@ -15,14 +15,14 @@ function offline(): Plugin {
     configResolved: (c) => { out = c.build.outDir; },
     closeBundle() {
       const files = readdirSync(out, { recursive: true, withFileTypes: true })
-        .filter((f) => f.isFile() && f.name !== "sw.js" && !/\.(woff|txt|map)$/.test(f.name))
+        .filter((f) => f.isFile() && f.name !== "sw.js" && !f.name.startsWith(".") && !/\.(woff|txt|map)$/.test(f.name))
         .map((f) => join(f.parentPath, f.name)).sort();
       const hash = createHash("sha256");
       for (const f of files) hash.update(f).update(readFileSync(f));
       const list = files.map((f) => `./${relative(out, f).split(sep).join("/")}`);
       writeFileSync(join(out, "sw.js"), `const CACHE = "kogge-${hash.digest("hex").slice(0, 12)}";
 const FILES = ${JSON.stringify(list)};
-self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))));
+self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "no-cache" }))))));
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("kogge-") && k !== CACHE) await caches.delete(k);
   await self.clients.claim();

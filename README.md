@@ -42,6 +42,10 @@ auf einer Webseite mit HTTPS liegen.
 1. Die Seite in Safari öffnen, dann *Teilen* → *Zum Home-Bildschirm*.
 2. Das Spiel über sein Symbol starten. Nach dem ersten Laden läuft es auch ohne Internet, eine neue Fassung wird im Hintergrund geladen und gilt ab dem nächsten vollständigen Neustart.
 
+**Auf eigenem Webspace (z. B. STRATO):** `npm run build` ausführen und den Inhalt von `dist/` samt `.htaccess` per SFTP in einen eigenen
+Unterordner laden, etwa `kogge/`. Die Domain braucht ein SSL-Zertifikat, sonst gibt es keinen Offline-Betrieb. Bei einer neuen Fassung
+den Ordnerinhalt ersetzen, `sw.js` und `index.html` zuletzt. Spielstände bleiben erhalten, solange die Adresse gleich bleibt.
+
 - **Karte:** zwei Finger zoomen, einer verschiebt. Ein Tipp wählt die nächstgelegene Stadt.
 - **Preise und Erklärungen:** Knopf gedrückt halten. Auf gesperrten Knöpfen genügt ein kurzer Tipp.
 - **Ton:** Bleibt es still, ist oft der Stummmodus im Kontrollzentrum an.
