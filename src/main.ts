@@ -34,3 +34,9 @@ const persistence: Persistence = {
 
 const app = new App(document.getElementById("app")!, persistence);
 app.bindForms();
+
+// Als Web-App (iPad): ohne Internet spielbar, und der Browser soll die Spielstände nicht von sich aus wegräumen
+if (location.protocol === "https:" || location.hostname === "localhost") {
+  navigator.serviceWorker?.register("./sw.js").catch(() => undefined);
+  navigator.storage?.persist?.().catch(() => undefined);
+}

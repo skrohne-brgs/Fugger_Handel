@@ -1,4 +1,5 @@
 // Geräusche: kurze Klänge für die Bedienung und die Geräuschkulissen der Orte (WebAudio).
+import { audioContext, loadSound, mayPlay } from "./audio";
 import { refreshMusic, soundUrl } from "./music";
 import { isMuted, noiseVolume, setMusicVolume, setMuted, setNoiseVolume } from "./volume";
 
@@ -35,39 +36,53 @@ const noiseGain = () => (noiseVolume() / 0.8) ** 2;
 
 function audio(): AudioContext | undefined {
   if (isMuted()) return undefined;
-  try {
-    if (!ctx) {
-      ctx = new AudioContext();
-      master = ctx.createGain();
-      master.gain.value = noiseGain();
-      master.connect(ctx.destination);
-    }
-    if (ctx.state === "suspended") void ctx.resume();
-    return ctx;
-  } catch {
-    return undefined;
+  const a = audioContext();
+  if (a && !master) {
+    ctx = a;
+    master = a.createGain();
+    master.gain.value = noiseGain();
+    master.connect(a.destination);
+    for (const cue of Object.keys(CUES) as Cue[]) void clip(a, cue);
   }
+  return a;
 }
 
-// Im Hintergrund schweigt das Spiel
-document.addEventListener("visibilitychange", () => {
-  if (!ctx) return;
-  if (document.hidden) void ctx.suspend();
-  else if (!isMuted()) void ctx.resume();
-});
-
 const CUES: Record<Cue, string> = { coin: "k-muenze", bell: "k-glocke", error: "k-fehler", page: "k-zupf" };
-const clips = new Map<Cue, HTMLAudioElement>();
+const clips = new Map<Cue, AudioBuffer>();
+
+async function clip(a: AudioContext, cue: Cue): Promise<AudioBuffer | undefined> {
+  const url = soundUrl(CUES[cue]);
+  if (!clips.has(cue) && url) {
+    try {
+      clips.set(cue, await loadSound(a, url));
+    } catch {
+      /* ohne diesen Klang geht es auch */
+    }
+  }
+  return clips.get(cue);
+}
+
+const ringing = new Map<Cue, AudioBufferSourceNode>();
 
 /** Kurzer Klang zur Bedienung: Münzen, Schiffsglocke, Klopfen, angezupfte Saite */
 export function play(cue: Cue): void {
-  const url = soundUrl(CUES[cue]);
-  if (isMuted() || !url) return;
-  let clip = clips.get(cue);
-  if (!clip) clips.set(cue, (clip = new Audio(url)));
-  clip.volume = noiseVolume() ** 2;
-  clip.currentTime = 0;
-  clip.play().catch(() => undefined);
+  const a = audio();
+  if (!a) return;
+  const ring = (buffer: AudioBuffer | undefined) => {
+    if (!buffer || isMuted()) return;
+    ringing.get(cue)?.stop();
+    const src = a.createBufferSource();
+    const g = a.createGain();
+    src.buffer = buffer;
+    g.gain.value = noiseVolume() ** 2;
+    src.connect(g).connect(a.destination);
+    src.onended = () => { g.disconnect(); if (ringing.get(cue) === src) ringing.delete(cue); };
+    src.start();
+    ringing.set(cue, src);
+  };
+  const ready = clips.get(cue);
+  if (ready) ring(ready);
+  else void clip(a, cue).then(ring);
 }
 
 // ---------------------------------------------------------------- Stimmung: Geräuschkulissen
@@ -126,7 +141,7 @@ export function setAmbience(next: Ambience): Ambience {
   ambience = next;
   silence();
   // Vor dem ersten Klick darf der Browser noch nichts abspielen
-  const a = navigator.userActivation?.hasBeenActive === false ? undefined : audio();
+  const a = mayPlay() ? audio() : undefined;
   if (!a || !LAYERS[next].length) {
     if (!a) ambience = "stille";
     return before;

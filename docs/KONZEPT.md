@@ -81,6 +81,13 @@ Was Fugger II ausgemacht hat, war die Atmosphäre aus Geschichte und Spielmechan
 
 Eine Geschichte in sechs Kapiteln neben dem freien Spiel. Aufbau, Auflösung und Folgen der Entscheidungen: [KAMPAGNE.md](KAMPAGNE.md).
 
+## iPad-Fassung (Web-App umgesetzt, auf echtem Gerät noch zu prüfen)
+
+- Derselbe Code wie auf dem Mac. Alles Fingerbezogene hängt an `(pointer: coarse)`: größere Knöpfe, andere Aufteilung, Hinweise in `src/ui/touch.ts`.
+- **Ton:** Musik und Geräusche laufen über WebAudio (`src/ui/audio.ts`), weil Safari auf dem iPad die Lautstärke von `<audio>` nicht regeln lässt.
+  Entpackte Stücke belegen je rund 30 MB, deshalb bleiben höchstens drei im Speicher. Die Dateien sind MP3, das jede Safari-Version abspielt.
+- **Offline:** `vite.config.ts` schreibt beim Bau `dist/sw.js` mit der Liste aller Dateien.
+
 ## Atmosphäre: Räume und Filme (umgesetzt)
 
 - **Räume:** Haus, Schreibkammer und Hinterzimmer haben je ein festes Gemälde mit bewegtem Feuer, Kerzenlicht und Staub,

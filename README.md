@@ -34,6 +34,19 @@ Die Mac-App selbst bauen (auf einem Mac):
 npm run dist:mac   # Ergebnis in release/
 ```
 
+## Spielen auf dem iPad
+
+Das Spiel läuft auf dem iPad als Web-App, im Querformat ab 1024 Pixeln Breite. Dafür muss der Inhalt von `dist/` (nach `npm run build`)
+auf einer Webseite mit HTTPS liegen.
+
+1. Die Seite in Safari öffnen, dann *Teilen* → *Zum Home-Bildschirm*.
+2. Das Spiel über sein Symbol starten. Nach dem ersten Laden läuft es auch ohne Internet, eine neue Fassung wird im Hintergrund geladen und gilt ab dem nächsten vollständigen Neustart.
+
+- **Karte:** zwei Finger zoomen, einer verschiebt. Ein Tipp wählt die nächstgelegene Stadt.
+- **Preise und Erklärungen:** Knopf gedrückt halten. Auf gesperrten Knöpfen genügt ein kurzer Tipp.
+- **Ton:** Bleibt es still, ist oft der Stummmodus im Kontrollzentrum an.
+- Spielstände bleiben auf dem Gerät. Mac und iPad tauschen sie nicht aus.
+
 ## Bedienung
 
 - **Hauptmenü:** Kampagne und freies Spiel haben getrennte Spielstände. Gesichert wird laufend von selbst.

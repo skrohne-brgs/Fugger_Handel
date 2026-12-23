@@ -53,7 +53,7 @@ export const HELP_HTML = `
     <li><b>Ziel:</b> Bringe dein Haus zu Reichtum und Ehre – über die Kaufleutekompanie und die Zirkelgesellschaft in den Rat, ins Bürgermeisteramt und schließlich an die Spitze des Hansetags.</li>
     <li><b>Kampagne:</b> Der Reiter „Aufträge“ zeigt Ziele, Frist und Gläubiger. Schulden zahlst du dort in beliebigen Teilen, und dort lieferst du bestellte Ware ab, sobald sie auf einem Schiff oder im Speicher am Zielort liegt. Alte Briefe kannst du nachlesen.</li>
     <li><b>Handeln:</b> Wähle ein Schiff im Hafen und kaufe oder verkaufe auf dem Markt. Jede Last verschiebt den Preis. In Städten mit Kontor handelt auch dein Speicher – umschalten über „Schiff / Speicher“.</li>
-    <li><b>Segeln:</b> Schiff wählen, dann auf der Karte ein Ziel anklicken. Die Woche beendest du mit der Leertaste oder dem Knopf oben rechts.</li>
+    <li><b>Segeln:</b> Schiff wählen, dann auf der Karte ein Ziel <span class="for-mouse">anklicken</span><span class="for-touch">antippen</span>. Die Woche beendest du mit <span class="for-mouse">der Leertaste oder </span>dem Knopf oben rechts.</li>
     <li><b>Wissen:</b> Preise kennst du nur, wo eines deiner Schiffe liegt oder ein Kontor steht. Andernorts siehst du den Stand deines letzten Besuchs.</li>
     <li><b>Kontore &amp; Betriebe:</b> Ein Kontor bietet Lagerraum und Platz für Betriebe – Brauhaus, Webstube, Vitte auf Schonen, Holzhof oder Hammerwerk. Betriebe brauchen Arbeiter und oft Rohstoffe im Speicher.</li>
     <li><b>Haus &amp; Rat:</b> Heirate, bekomme Kinder (sie sind deine Erben), tritt den Gesellschaften bei, stifte und feiere für dein Ansehen und kandidiere für Ämter.</li>
@@ -61,7 +61,8 @@ export const HELP_HTML = `
     <li><b>Hinterzimmer:</b> Gerichtsverfahren, Stimmenkauf und Ränke gegen die Rivalen. Wer erwischt wird, landet vor Gericht.</li>
     <li><b>Gefahren:</b> Winterstürme und Eis, Seeräuber (Bewaffnete helfen), Seuchen, Fehden und Sperren. Gerät die Kasse zu tief ins Minus, droht der Bankrott.</li>
     <li><b>Ansehen:</b> Ein Klick auf das Bild einer Stadt zeigt ihren Hafen in groß. Große Ereignisse werden als kurze Filme erzählt – nachzusehen unter „Erinnerungen“ in der Chronik.</li>
-    <li><b>Tasten:</b> Leertaste = Woche beenden (im Film: weiter) · M = Ton an/aus · 1–5 = Reiter wechseln · Esc = Dialog schließen, Film überspringen, zurück zur Karte.</li>
+    <li class="for-mouse"><b>Tasten:</b> Leertaste = Woche beenden (im Film: weiter) · M = Ton an/aus · 1–5 = Reiter wechseln · Esc = Dialog schließen, Film überspringen, zurück zur Karte.</li>
+    <li class="for-touch"><b>Mit dem Finger:</b> Zwei Finger vergrößern die Karte, einer verschiebt sie. Halte einen Knopf gedrückt, dann siehst du Preise und Erklärungen, ohne etwas auszulösen. Im Film führt ein Tipp weiter.</li>
   </ul>
   <p class="muted">Musik: eigene Stücke, gespielt mit der Klangsammlung MuseScore General (F. Wen, M. Cowgill, S. C. Collins u. a., MIT-Lizenz). Gemälde: mit der Bild-KI von Canva erzeugt.</p>
 `;

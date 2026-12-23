@@ -90,7 +90,7 @@ export class Cinema {
         <div class="cinema-stage"></div>
         <div class="cinema-title"><h2></h2><p></p></div>
         <div class="cinema-bar"><p class="cinema-text" aria-live="polite"></p></div>
-        <div class="cinema-hint"><span>Klick oder Leertaste: weiter</span><button class="ghost" data-cinema="skip">Überspringen (Esc)</button></div>
+        <div class="cinema-hint"><span class="for-mouse">Klick oder Leertaste: weiter</span><span class="for-touch">Tippen: weiter</span><button class="ghost" data-cinema="skip">Überspringen<span class="for-mouse"> (Esc)</span></button></div>
       </div>`;
     const root = this.host.querySelector<HTMLElement>(".cinema")!;
     const text = root.querySelector<HTMLElement>(".cinema-text")!;

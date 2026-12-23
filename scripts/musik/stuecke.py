@@ -443,7 +443,7 @@ def klaenge():
     T = lambda b: b
     raum = hall(.7, .4, .3, seed=30)
     def kurz(name, parts, length, lufs):
-        mix(parts, length, raum, name, wet=.4, lufs=lufs, fade=.25, kbit=64)
+        mix(parts, length, raum, name, wet=.4, lufs=lufs, fade=.25)
     muenze = Part(9, 1, 0, .2, jitter=0, highcut=9000); muenze.play([(.02, .1, [100], False), (.09, .2, [105], False), (.15, .15, [98], False)], T, 60)
     kurz("k-muenze", dict(m=muenze), .9, -26)
     glocke = Part(14, 1, 0, .4, jitter=0, highcut=5000); glocke.play([(.02, 1.2, [76], False), (.42, 1.8, [76], False)], T, 70)

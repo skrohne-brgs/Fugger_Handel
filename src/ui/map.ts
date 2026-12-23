@@ -234,6 +234,8 @@ export class MapView {
   private cx = MAP_WIDTH / 2;
   private cy = MAP_HEIGHT / 2;
   private drag?: { x: number; y: number; cx: number; cy: number; moved: boolean; id: number };
+  /** Finger auf der Karte; zwei davon zoomen */
+  private fingers = new Map<number, [number, number]>();
   private suppressClick = false;
 
   constructor(
@@ -253,7 +255,9 @@ export class MapView {
           e.stopPropagation();
           e.preventDefault();
           this.suppressClick = false;
+          return;
         }
+        this.snap(e);
       },
       true,
     );
@@ -318,12 +322,60 @@ export class MapView {
     this.zoomBy(Math.exp(-e.deltaY * speed), this.toSvg(e.clientX, e.clientY));
   }
 
+  /** Ein Finger ist breiter als Wismar: Gemeint ist, was dem Tipp am nächsten liegt, Stadt oder eigenes Schiff */
+  private snap(e: MouseEvent): void {
+    if ((e as PointerEvent).pointerType !== "touch" || !e.isTrusted) return;
+    let best: Element | undefined;
+    let dist = 34;
+    for (const el of this.svg.querySelectorAll<SVGGElement>(".city, .ship:not(.rival)")) {
+      const m = el.getScreenCTM();
+      const lift = el.classList.contains("ship") ? 6 : 0;   // das Schiffchen steht über seinem Nullpunkt
+      const d = m ? Math.hypot(m.e - e.clientX, m.f - lift * m.d - e.clientY) : Infinity;
+      if (d < dist) [best, dist] = [el, d];
+    }
+    if (!best || (e.target as Element).closest(".city, .ship") === best) return;
+    e.stopPropagation();
+    best.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  }
+
+  /** Abstand und Mitte der beiden Finger */
+  private pinch(): { d: number; x: number; y: number } {
+    const [a, b] = [...this.fingers.values()];
+    return { d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
+  }
+
   private onDown(e: PointerEvent): void {
     if (e.button !== 0) return;
+    if (e.pointerType === "touch") {
+      if (e.isPrimary) this.fingers.clear();
+      this.fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (this.fingers.size === 2) {
+        // Beim Zoomen wird die Karte neu gezeichnet; so bleiben die Finger trotzdem bei ihr
+        for (const id of this.fingers.keys()) this.svg.setPointerCapture(id);
+        this.drag = undefined;
+        this.suppressClick = true;
+      }
+      if (this.fingers.size > 1) return;
+    }
+    // Nach dem Ziehen mit dem Finger folgt kein Klick, der die Sperre aufhöbe
+    this.suppressClick = false;
     this.drag = { x: e.clientX, y: e.clientY, cx: this.cx, cy: this.cy, moved: false, id: e.pointerId };
   }
 
   private onMove(e: PointerEvent): void {
+    if (this.fingers.has(e.pointerId)) {
+      const before = this.fingers.size === 2 ? this.pinch() : undefined;
+      this.fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (before) {
+        const now = this.pinch();
+        const u = this.unitsPerPixel();
+        this.cx -= (now.x - before.x) * u;
+        this.cy -= (now.y - before.y) * u;
+        this.apply();
+        this.zoomBy(now.d / before.d, this.toSvg(now.x, now.y));
+        return;
+      }
+    }
     const d = this.drag;
     if (!d || d.id !== e.pointerId) return;
     const dx = e.clientX - d.x;
@@ -341,6 +393,12 @@ export class MapView {
   }
 
   private onUp(e: PointerEvent): void {
+    if (this.fingers.delete(e.pointerId) && this.fingers.size === 1) {
+      // Der verbliebene Finger verschiebt weiter
+      const [[id, [x, y]]] = this.fingers;
+      this.drag = { x, y, cx: this.cx, cy: this.cy, moved: true, id };
+      return;
+    }
     const d = this.drag;
     if (!d || d.id !== e.pointerId) return;
     if (d.moved) {

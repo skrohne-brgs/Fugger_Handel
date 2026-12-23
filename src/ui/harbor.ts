@@ -187,7 +187,7 @@ function marketHtml(s: GameState, city: CityId, trader: Trader, ship: Ship | und
         <thead><tr><th>Ware</th><th class="num" title="Preis je Last beim Kauf">Kauf</th><th class="num" title="Preis je Last beim Verkauf (vor Akzise)">Verkauf</th><th class="num">${trader.kind === "ship" ? "An Bord" : "Im Lager"}</th><th></th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <p class="muted small">Preise in Mark je Last. Jede gehandelte Last verschiebt den Preis. Fahre über eine Schaltfläche für den Gesamtbetrag.</p>
+      <p class="muted small">Preise in Mark je Last. Jede gehandelte Last verschiebt den Preis. <span class="for-mouse">Fahre über eine Schaltfläche für den Gesamtbetrag.</span><span class="for-touch">Halte eine Schaltfläche gedrückt, um den Gesamtbetrag zu sehen.</span></p>
     </div>`;
 }
 

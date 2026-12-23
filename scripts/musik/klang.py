@@ -131,7 +131,7 @@ def hall(rt_low, rt_high, size, seed=7, pre=0.018):
         out.append(ir / np.sqrt((ir ** 2).sum()))
     return np.array(out)
 
-def mix(parts, length, room, name, wet=1.0, lufs=-18, fade=2.5, kbit=80):
+def mix(parts, length, room, name, wet=1.0, lufs=-18, fade=2.5):
     n = int(length * SR)
     with ThreadPoolExecutor(4) as ex:
         stems = list(ex.map(lambda p: p.render(length), parts.values()))
@@ -159,7 +159,7 @@ def mix(parts, length, room, name, wet=1.0, lufs=-18, fade=2.5, kbit=80):
     probe = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", raw, "-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-"], capture_output=True, text=True).stderr
     val = lambda k: float(re.findall(k + r":\s+(-?[\d.]+)", probe)[-1])
     db = min(lufs - val("I"), -1.5 - val("Peak"))   # gleichmäßig verstärken, die Dynamik bleibt erhalten
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", f"volume={db:.2f}dB", "-ar", str(SR), "-c:a", "libopus", "-b:a", f"{kbit}k", "-metadata", f"title={name}", f"{ZIEL}/{name}.ogg"], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", f"volume={db:.2f}dB", "-ar", str(SR), "-c:a", "libmp3lame", "-q:a", "4", "-metadata", f"title={name}", f"{ZIEL}/{name}.mp3"], check=True)
     print(os.path.basename(name), f"{length:.0f} s, {val('I') + db:.1f} LUFS, Spitze {val('Peak') + db:.1f} dB |", ", ".join(rep))
 
 def phrase(bars, beats, lo=0.82, hi=1.08):

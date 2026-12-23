@@ -30,6 +30,7 @@ import { houseHtml } from "./house";
 import { ledgerHtml, weeklyCosts } from "./ledger";
 import { baseMapSvg, compassSvg, dynamicLayerSvg, MapView } from "./map";
 import { pictureUrl, type PictureId } from "./pictures";
+import { isTouch, touchHints } from "./touch";
 import { backRoom, cityRoom, houseRoom, ledgerRoom, questRoom, type Room } from "./room";
 import { mapScore, setMusic, type Track } from "./music";
 import { SCENES } from "./scenes";
@@ -99,6 +100,7 @@ export class App {
     document.addEventListener("keydown", (e) => this.onKey(e));
     this.cinema = new Cinema(this.root.querySelector<HTMLElement>("#cinema")!);
     this.stage = new Stage(this.root.querySelector<HTMLElement>("#room-stage")!, { fps: 30, maxWidth: 1600 });
+    touchHints(this.root);
     this.mapView = new MapView(this.root.querySelector<SVGSVGElement>("#map")!, () => this.renderMap());
 
     this.ui.modal = "menu";
@@ -139,7 +141,7 @@ export class App {
             <div class="cartouche"><div class="cartouche-title">Kogge &amp; Kontor</div><div class="cartouche-sub">Karte der Ost- und Nordsee</div></div>
             <div class="compass-wrap">${compassSvg()}</div>
             <div class="map-controls">
-              <button data-action="zoom-in" title="Vergrößern (Mausrad)" aria-label="Vergrößern">+</button>
+              <button data-action="zoom-in" data-hint="aus" title="Vergrößern (Mausrad)" aria-label="Vergrößern">+</button>
               <button data-action="zoom-out" title="Verkleinern" aria-label="Verkleinern">−</button>
               <button data-action="zoom-reset" title="Ganze Karte" aria-label="Ganze Karte">⤢</button>
             </div>
@@ -158,6 +160,7 @@ export class App {
         </main>
         <div id="modal"></div>
         <div id="cinema"></div>
+        <div class="turn"><p>Halte dein iPad bitte quer.</p><small>Karte und Kontor brauchen die ganze Breite.</small></div>
       </div>`;
   }
 
@@ -194,7 +197,9 @@ export class App {
     }
     this.root.querySelector("#tracker")!.innerHTML = this.state && !this.room() ? trackerHtml(this.state) : "";
     this.renderRoom();
-    this.root.querySelector("#modal")!.innerHTML = this.modalHtml();
+    // Mit dem Finger klappte sonst ungefragt die Tastatur auf
+    const modal = this.modalHtml();
+    this.root.querySelector("#modal")!.innerHTML = isTouch() ? modal.replace(/(<input[^>]*) autofocus/g, "$1") : modal;
     const focus = this.root.querySelector<HTMLElement>("#modal [autofocus]");
     focus?.focus();
   }
@@ -265,7 +270,7 @@ export class App {
       <button class="ghost icon" data-action="sound" title="Musik und Geräusche (M: Ton an/aus)" aria-label="Musik und Geräusche einstellen">${isMuted() ? "🔇" : "🔔"}</button>
       <button class="ghost" data-action="help" title="Wie man Handel treibt">Hilfe</button>
       <button class="ghost" data-action="menu" title="Der Spielstand wird laufend gesichert">Hauptmenü</button>
-      <button class="primary end-week" data-action="end-week" title="Leertaste" ${s.gameOver ? "disabled" : ""}>Woche beenden</button>`;
+      <button class="primary end-week" data-action="end-week" data-hint="aus" title="Leertaste" ${s.gameOver ? "disabled" : ""}>Woche beenden</button>`;
   }
 
   /** kleine Hinweise an den Reitern: Wo wartet etwas? */
